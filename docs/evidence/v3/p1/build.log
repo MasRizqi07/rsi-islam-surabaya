@@ -1,0 +1,68 @@
+# A1 | cmd: npm run build | exit: 0 | head: be8c5077191f382f126da09e9a447afe9a98bd51 | git_status: CLEAN
+# Command: npm run build
+# Exit Code: 0
+# Git Commit: be8c5077191f382f126da09e9a447afe9a98bd51
+# Git Status: CLEAN
+
+> rsi-islam-sby@2.0.0 build
+> next build
+
+▲ Next.js 16.4.2 (Turbopack)
+- Environments: .env
+✓ Running next.config.mjs took 27ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.9s
+  Running TypeScript ...
+  Finished TypeScript in 3.5s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/54) ...
+  Generating static pages using 11 workers (13/54) 
+  Generating static pages using 11 workers (26/54) 
+  Generating static pages using 11 workers (40/54) 
+✓ Generating static pages using 11 workers (54/54) in 2.1s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /admin
+├ ƒ /api/admin/appointments
+├ ƒ /api/admin/appointments/[id]
+├ ƒ /api/admin/audit-logs
+├ ƒ /api/admin/bed-status
+├ ƒ /api/auth/[...all]
+├ ƒ /api/auth/login
+├ ƒ /api/auth/logout
+├ ƒ /api/auth/me
+├ ƒ /api/bed-status
+├ ƒ /api/patient/appointments
+├ ƒ /api/patient/appointments/[id]
+├ ○ /daftar
+├ ○ /dokter
+├   /dokter/[slug]
+│ ├ ● /dokter/dr-aditya-wibowo-spjp
+│ ├ ● /dokter/dr-anisa-kusuma-sppd
+│ ├ ● /dokter/dr-arif-budiman-spot
+│ └ ● [+21 more paths]
+├ ○ /igd
+├ ○ /janji-temu
+├ ○ /kontak
+├ ○ /layanan
+├   /layanan/[slug]
+│ ├ ● /layanan/bersalin
+│ ├ ● /layanan/bina-rohani
+│ ├ ● /layanan/hemodialisis
+│ └ ● [+5 more paths]
+├ ○ /login
+├ ○ /styleguide
+├ ○ /tentang
+└ ○ /tower
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+⚠ Your version of Next.js is affected by a known security vulnerability. This command is continuing after the upgrade reminder.
+Reference: https://registry.npmjs.org/-/npm/v1/security/advisories/bulk

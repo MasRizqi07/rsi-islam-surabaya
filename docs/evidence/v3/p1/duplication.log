@@ -1,0 +1,13 @@
+# A1 | cmd: npm run check:duplication | exit: 0 | head: be8c5077191f382f126da09e9a447afe9a98bd51 | git_status: CLEAN
+# Command: npm run check:duplication
+# Exit Code: 0
+# Git Commit: be8c5077191f382f126da09e9a447afe9a98bd51
+# Git Status: CLEAN
+
+> rsi-islam-sby@2.0.0 check:duplication
+> node scripts/check-duplication.mjs
+
+=== DATA DUPLICATION SCANNER (scripts/check-duplication.mjs) ===
+
+[INFO] Mengekstrak 275 string literal data (>= 12 karakter) dari src/data/*.ts
+[SUCCESS] 0 duplikasi string literal terdeteksi. Seluruh data diimpor dari src/data/*.

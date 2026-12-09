@@ -1,0 +1,12 @@
+# A1 | cmd: npx eslint "src/app/__p1_lint_probe__.ts" | exit: 1 | head: be8c5077191f382f126da09e9a447afe9a98bd51 | git_status: CLEAN
+# Command: npx eslint "src/app/__p1_lint_probe__.ts"
+# Exit Code: 1
+# Git Commit: be8c5077191f382f126da09e9a447afe9a98bd51
+# Git Status: CLEAN
+
+D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\src\app\__p1_lint_probe__.ts
+  1:1  error  '@/data/doctors' import is restricted from being used by a pattern. Import data publik dari @/server/repositories/* (DB), bukan dari fixture @/data/*. Hanya @/data/facts dan @/data/types yang diizinkan di src/app dan src/components  no-restricted-imports
+
+✖ 1 problem (1 error, 0 warnings)
+
+Expected exit code: 1 | Actual exit code: 1

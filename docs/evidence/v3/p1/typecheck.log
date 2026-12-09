@@ -1,0 +1,8 @@
+# A1 | cmd: npm run typecheck | exit: 0 | head: be8c5077191f382f126da09e9a447afe9a98bd51 | git_status: CLEAN
+# Command: npm run typecheck
+# Exit Code: 0
+# Git Commit: be8c5077191f382f126da09e9a447afe9a98bd51
+# Git Status: CLEAN
+
+> rsi-islam-sby@2.0.0 typecheck
+> tsc --noEmit

@@ -1,0 +1,21 @@
+# A1 | cmd: npm test | exit: 0 | head: be8c5077191f382f126da09e9a447afe9a98bd51 | git_status: CLEAN
+# Command: npm test
+# Exit Code: 0
+# Git Commit: be8c5077191f382f126da09e9a447afe9a98bd51
+# Git Status: CLEAN
+
+> rsi-islam-sby@2.0.0 test
+> vitest run
+
+
+ RUN  v5.0.5 D:/MY CODE/ANTIGRAVITY/01-production/rsi-islam-sby
+
+
+ Test Files  12 passed (12)
+      Tests  154 passed (154)
+   Start at  12:10:18
+   Duration  9.02s (import 52%, tests 45%, transform 2%, worker 1%)
+
+     Import  57 modules were evaluated 77 times · 3.83s total, 52% of tracked time
+             ~995ms faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation

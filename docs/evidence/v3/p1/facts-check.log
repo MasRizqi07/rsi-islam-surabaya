@@ -1,0 +1,12 @@
+# A1 | cmd: npm run check:facts | exit: 0 | head: be8c5077191f382f126da09e9a447afe9a98bd51 | git_status: CLEAN
+# Command: npm run check:facts
+# Exit Code: 0
+# Git Commit: be8c5077191f382f126da09e9a447afe9a98bd51
+# Git Status: CLEAN
+
+> rsi-islam-sby@2.0.0 check:facts
+> tsx scripts/check-facts.mjs
+
+=== HOSPITAL FACTS & ANTI-REGRESSION SCANNER (scripts/check-facts.mjs) ===
+
+[SUCCESS] 0 kebocoran fakta dan 0 klaim terlarang terdeteksi! Repositori patuh penuh.

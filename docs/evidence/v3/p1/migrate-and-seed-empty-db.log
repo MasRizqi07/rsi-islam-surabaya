@@ -1,0 +1,113 @@
+# A1 | cmd: node scripts/verify-p1-db.mjs | exit: 0 | head: be8c5077191f382f126da09e9a447afe9a98bd51 | git_status: CLEAN
+# Command: node scripts/verify-p1-db.mjs
+# Exit Code: 0
+# Git Commit: be8c5077191f382f126da09e9a447afe9a98bd51
+# Git Status: CLEAN
+
+Target empty verification DB: postgresql://***:***@localhost:5433/rsi_islam_p1_verify?schema=public
+
+=== 1. prisma migrate deploy on EMPTY DB ===
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "rsi_islam_p1_verify", schema "public" at "localhost:5433"
+
+1 migration found in prisma/migrations
+
+Applying migration `20261209000000_init_p1_foundation`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261209000000_init_p1_foundation/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+
+=== 2. prisma migrate diff (expect empty diff, exit 0) ===
+No difference detected.
+migrate diff exit code: 0
+
+=== 3. Seed Run #1 ===
+> rsi-islam-sby@2.0.0 db:seed
+> tsx prisma/seed.ts
+
+=== MEMULAI SEEDING DATABASE RSI ISLAM SURABAYA (P1.3 IDEMPOTENT) ===
+
+=== RINGKASAN SEED DATABASE ===
+{
+  "buildings": 2,
+  "specialties": 20,
+  "polyclinics": 20,
+  "doctors": 24,
+  "illustrativeDoctors": 24,
+  "schedules": 71,
+  "services": 8,
+  "towerFloors": 13,
+  "towerVerifiedFloors": 4,
+  "grahaFloors": 6,
+  "historyMilestones": 15,
+  "bedStatuses": 6
+}
+[OK] Seed idempoten selesai sesuai jumlah fixture.
+SQL row counts after Seed #1:
+┌─────────┬────────────────────────────────┬───────────┐
+│ (index) │ table_name                     │ row_count │
+├─────────┼────────────────────────────────┼───────────┤
+│ 0       │ 'BedStatus'                    │ 6         │
+│ 1       │ 'Building'                     │ 2         │
+│ 2       │ 'Doctor'                       │ 24        │
+│ 3       │ 'Doctor (isIllustrative=true)' │ 24        │
+│ 4       │ 'DoctorSchedule'               │ 71        │
+│ 5       │ 'Floor'                        │ 19        │
+│ 6       │ 'Floor (graha)'                │ 6         │
+│ 7       │ 'Floor (tower)'                │ 13        │
+│ 8       │ 'HistoryMilestone'             │ 15        │
+│ 9       │ 'Polyclinic'                   │ 20        │
+│ 10      │ 'Service'                      │ 8         │
+│ 11      │ 'Specialty'                    │ 20        │
+└─────────┴────────────────────────────────┴───────────┘
+
+=== 4. Seed Run #2 (idempotency check) ===
+> rsi-islam-sby@2.0.0 db:seed
+> tsx prisma/seed.ts
+
+=== MEMULAI SEEDING DATABASE RSI ISLAM SURABAYA (P1.3 IDEMPOTENT) ===
+
+=== RINGKASAN SEED DATABASE ===
+{
+  "buildings": 2,
+  "specialties": 20,
+  "polyclinics": 20,
+  "doctors": 24,
+  "illustrativeDoctors": 24,
+  "schedules": 71,
+  "services": 8,
+  "towerFloors": 13,
+  "towerVerifiedFloors": 4,
+  "grahaFloors": 6,
+  "historyMilestones": 15,
+  "bedStatuses": 6
+}
+[OK] Seed idempoten selesai sesuai jumlah fixture.
+SQL row counts after Seed #2:
+┌─────────┬────────────────────────────────┬───────────┐
+│ (index) │ table_name                     │ row_count │
+├─────────┼────────────────────────────────┼───────────┤
+│ 0       │ 'BedStatus'                    │ 6         │
+│ 1       │ 'Building'                     │ 2         │
+│ 2       │ 'Doctor'                       │ 24        │
+│ 3       │ 'Doctor (isIllustrative=true)' │ 24        │
+│ 4       │ 'DoctorSchedule'               │ 71        │
+│ 5       │ 'Floor'                        │ 19        │
+│ 6       │ 'Floor (graha)'                │ 6         │
+│ 7       │ 'Floor (tower)'                │ 13        │
+│ 8       │ 'HistoryMilestone'             │ 15        │
+│ 9       │ 'Polyclinic'                   │ 20        │
+│ 10      │ 'Service'                      │ 8         │
+│ 11      │ 'Specialty'                    │ 20        │
+└─────────┴────────────────────────────────┴───────────┘
+Idempotent row counts match (Run #1 === Run #2): true
+
+[CLEANUP] Dropped temporary verification DB.
+Environment variables loaded from .env
+(node:23924) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
