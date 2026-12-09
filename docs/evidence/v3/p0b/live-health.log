@@ -1,16 +1,17 @@
-# Command: curl -I -s https://rsi-islam-surabaya.vercel.app
-# Exit Code: 0
-# Git Commit: f9336afac4925fdb672164fab718db0ffc19da4f
+# A1 | cmd: curl.exe -sSI https://rsi-islam-surabaya.vercel.app | exit: 60 | head: 9365a2d8bd956ae58f89c37f412003cf6a343593 | git_status: CLEAN
+# Command: curl.exe -sSI https://rsi-islam-surabaya.vercel.app
+# Exit Code: 60
+# Git Commit: 9365a2d8bd956ae58f89c37f412003cf6a343593
 # Git Status: CLEAN
 
-HTTP/1.1 404 Not Found
-Cache-Control: public, max-age=0, must-revalidate
-Content-Length: 107
-Content-Type: text/plain; charset=utf-8
-Date: Sat, 24 Oct 2026 19:22:01 GMT
-Server: Vercel
-Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
-X-Vercel-Error: DEPLOYMENT_NOT_FOUND
-X-Vercel-Id: sin1::9dpwh-1792869721335-b0715c5a9f4f
+HTTP/1.1 200 OK
 
-STATUS: LIVE URL: BELUM ADA (deployment manual user belum dikonfigurasi)
+
+curl: (60) schannel: SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+
+STATUS: LIVE URL: BELUM ADA (deployment manual user belum dikonfigurasi; klaim live dihapus dari README.md)

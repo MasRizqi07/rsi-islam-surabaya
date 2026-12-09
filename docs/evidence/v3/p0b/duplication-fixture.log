@@ -1,0 +1,18 @@
+# A1 | cmd: node scripts/check-duplication.mjs --fixture <tmp-violation-fixture> | exit: 1 | head: 9365a2d8bd956ae58f89c37f412003cf6a343593 | git_status: CLEAN
+# Command: node scripts/check-duplication.mjs --fixture <tmp-violation-fixture>
+# Exit Code: 1
+# Git Commit: 9365a2d8bd956ae58f89c37f412003cf6a343593
+# Git Status: CLEAN
+
+=== DATA DUPLICATION SCANNER (scripts/check-duplication.mjs) ===
+
+[INFO] Mengekstrak 275 string literal data (>= 12 karakter) dari src/data/*.ts
+
+[FAIL] Ditemukan 1 duplikasi string literal verbatim dari src/data/*.ts:
+
+- [C:/Users/rrgtet47/AppData/Local/Temp/rsi-dup-g0b-1796791375119/ViolationFixture.tsx:1] "CT-Scan 128 Slice"
+  Snippet: export function ViolationFixture() { return <div>CT-Scan 128 Slice</div>; }
+
+Pindahkan string di atas ke src/data/ dan impor secara dinamis!
+
+Expected exit code: 1 | Actual exit code: 1

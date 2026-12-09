@@ -1,0 +1,8 @@
+# A1 | cmd: scan(/\bnik\b|patientNik/i, [src, tests]) | exit: 0 | head: 9365a2d8bd956ae58f89c37f412003cf6a343593 | git_status: CLEAN
+# Command: scan(/\bnik\b|patientNik/i, [src, tests])
+# Exit Code: 0
+# Git Commit: 9365a2d8bd956ae58f89c37f412003cf6a343593
+# Git Status: CLEAN
+
+Found 1 match(es) (reviewed for relevance):
+src/lib/audit.ts:59: lowerKey.includes('nik') ||
