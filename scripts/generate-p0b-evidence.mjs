@@ -53,18 +53,25 @@ const tasks = [
 let hasFailure = false;
 
 for (const t of tasks) {
+  const childEnv = { ...process.env };
   if (t.name === 'e2e.log') {
     freePort3000();
+    const existingNoProxy = process.env.NO_PROXY || process.env.no_proxy || '';
+    const loopbackNoProxy = existingNoProxy
+      ? `${existingNoProxy},localhost,127.0.0.1`
+      : 'localhost,127.0.0.1';
+    childEnv.NO_PROXY = loopbackNoProxy;
+    childEnv.no_proxy = loopbackNoProxy;
   }
   console.log(`[RUNNING] ${t.cmd}...`);
-  let res = spawnSync(t.cmd, { shell: true, encoding: 'utf8' });
+  let res = spawnSync(t.cmd, { shell: true, encoding: 'utf8', env: childEnv });
   let output = (res.stdout || '') + (res.stderr || '');
   let exitCode = res.status !== null ? res.status : 1;
 
   // Next.js 16.4.2 stops once with SecurityFatalError and asks to retry the same build command.
   if (t.name === 'build.log' && exitCode !== 0 && output.includes('SecurityFatalError')) {
     console.log('[RETRY] Next.js emitted one-time SecurityFatalError advisory; retrying npm run build...');
-    res = spawnSync(t.cmd, { shell: true, encoding: 'utf8' });
+    res = spawnSync(t.cmd, { shell: true, encoding: 'utf8', env: childEnv });
     output = (res.stdout || '') + (res.stderr || '');
     exitCode = res.status !== null ? res.status : 1;
   }
