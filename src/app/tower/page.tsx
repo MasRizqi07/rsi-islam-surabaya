@@ -1,6 +1,12 @@
 import Image from 'next/image';
 import { TowerDirectoryClient } from '@/components/tower/TowerDirectoryClient';
 import { HOSPITAL_FACTS } from '@/data/facts';
+import {
+  getBedStatuses,
+  getGrahaFloors,
+  getServices,
+  getTowerFloors,
+} from '@/server/repositories';
 import { Building2 } from 'lucide-react';
 
 export const metadata = {
@@ -9,7 +15,14 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function TowerPage() {
+export default async function TowerPage() {
+  const [towerFloors, grahaFloors, services, bedStatuses] = await Promise.all([
+    getTowerFloors(),
+    getGrahaFloors(),
+    getServices(),
+    getBedStatuses(),
+  ]);
+
   return (
     <div className="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
       
@@ -49,8 +62,13 @@ export default function TowerPage() {
         </div>
       </div>
 
-      {/* DIREKTORI TOWER & GRAHA (STATIC PRE-RENDERED) */}
-      <TowerDirectoryClient />
+      {/* DIREKTORI TOWER & GRAHA (STATIC PRE-RENDERED FROM DB) */}
+      <TowerDirectoryClient
+        towerFloors={towerFloors}
+        grahaFloors={grahaFloors}
+        services={services}
+        initialBeds={bedStatuses}
+      />
 
     </div>
   );

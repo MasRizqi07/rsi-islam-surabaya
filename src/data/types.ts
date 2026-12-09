@@ -4,6 +4,12 @@ export type Hari = 'senin' | 'selasa' | 'rabu' | 'kamis' | 'jumat' | 'sabtu' | '
 export type BuildingId = 'tower' | 'graha';
 export type BedStatusLevel = 'tersedia' | 'terbatas' | 'penuh';
 
+export const CLINIC_GROUPS = {
+  DASAR: 'dasar',
+  SPESIALISTIK: 'spesialistik',
+  PENUNJANG: 'penunjang',
+} as const;
+
 export interface DoctorSchedule {
   hari: Hari;
   mulai: string;   // Format 24 jam "HH:mm" misal "08:00"
@@ -22,6 +28,7 @@ export interface Doctor {
   schedule: DoctorSchedule[];
   bio: string;
   isFictional: true;       // Wajib true untuk seluruh data fixture (PRD §9)
+  isIllustrative?: true;   // Wajib true di database (P1.2)
 }
 
 export interface Specialty {
@@ -41,7 +48,14 @@ export interface Service {
   floor: number;
   open24h: boolean;
   highlight: boolean;      // Masuk 8 layanan medis terpadu terverifikasi
+  verified?: boolean;      // Provenance DB (P1.2)
   sourceNote: string;      // Asal verifikasi sumber publik (misal "S1 Pelayanan & Penunjang")
+}
+
+export interface Building {
+  id: BuildingId;
+  name: string;
+  totalFloors: number;
 }
 
 export interface FloorInfo {
@@ -50,7 +64,16 @@ export interface FloorInfo {
   label: string;
   serviceSlugs: string[];
   known: boolean;          // false jika informasi lantai tidak tersedia di publik (K4)
+  verified?: boolean;      // Provenance DB: true mewajibkan sourceNote (P1.2)
+  sourceNote?: string;     // Catatan sumber verifikasi publik
   description?: string;
+}
+
+export interface HistoryMilestone {
+  year: string;
+  title: string;
+  description: string;
+  tag?: string;
 }
 
 export interface BedStatusItem {

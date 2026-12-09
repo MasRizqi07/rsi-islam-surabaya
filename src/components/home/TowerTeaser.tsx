@@ -2,14 +2,18 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { TOWER_FLOORS } from '@/data/buildings';
+import type { FloorInfo } from '@/data/types';
 import { HOSPITAL_FACTS } from '@/data/facts';
 import { Building2, ArrowRight, ShieldCheck, Info } from 'lucide-react';
 
-export function TowerTeaser() {
+interface TowerTeaserProps {
+  towerFloors: FloorInfo[];
+}
+
+export function TowerTeaser({ towerFloors }: TowerTeaserProps) {
   const [selectedFloor, setSelectedFloor] = useState(4); // Default to ICU/ICCU (Lt. 4)
 
-  const activeFloor = TOWER_FLOORS.find((f) => f.floor === selectedFloor) || TOWER_FLOORS[0];
+  const activeFloor = towerFloors.find((f) => f.floor === selectedFloor) || towerFloors[0];
 
   return (
     <div className="bg-white rounded-3xl p-6 sm:p-10 border border-tower-100 shadow-lg space-y-8">
@@ -42,7 +46,7 @@ export function TowerTeaser() {
         
         {/* SELECTOR LANTAI (VERTICAL STACK) */}
         <div className="lg:col-span-5 space-y-1.5 max-h-[420px] overflow-y-auto pr-2">
-          {TOWER_FLOORS.map((f) => {
+          {towerFloors.map((f) => {
             const isSelected = selectedFloor === f.floor;
             const hasData = f.known;
 

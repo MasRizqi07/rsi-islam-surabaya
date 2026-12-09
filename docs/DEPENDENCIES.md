@@ -16,8 +16,12 @@ Setiap dependency baru wajib dicatat satu baris:
 | `react` | `^19.3.1` | Rung 1-3 | Seluruh komponen `src/` | Pustaka rendering komponen antarmuka web |
 | `react-dom` | `^19.3.1` | Rung 1-3 | `src/app/layout.tsx` | Adapter DOM untuk React 19 |
 | `lucide-react` | `^1.59.0` | Rung 2 | Berbagai komponen `src/components/`, `src/app/` | Pustaka ikon SVG teroptimasi |
-| `zod` | `^4.6.7` | Rung 1-3 | `src/data/schema.ts` | Validasi skema runtime data medis dan form |
+| `zod` | `^4.6.7` | Rung 1-3 | `src/data/schema.ts`, `src/server/env.ts` | Validasi skema runtime data medis, env server, dan form |
 | `zustand` | `^5.0.15` | Rung 2 | `src/stores/registration-store.ts` | State store in-memory untuk wizard form demo |
+| `prisma` / `@prisma/client` | `^6.19.3` | Rung 1-3 | `src/server/db.ts`, `src/lib/db.ts`, `prisma/seed.ts` | ORM dan migrasi PostgreSQL 16 (lihat ADR 0002) |
+| `server-only` | `^0.0.1` | Rung 1-2 | `src/server/env.ts`, `src/server/db.ts`, `src/server/repositories/*` | Menggagalkan kompilasi Next.js bila modul server/repository diimpor dari file `"use client"` |
+| `better-auth` | `^1.7.12` | Rung 2 | `src/lib/auth.ts` | Autentikasi sesi demo dan cookie HttpOnly |
+| `bcryptjs` | `^3.0.3` | Rung 2 | `prisma/seed.ts`, `src/lib/auth.ts` | Hashing kata sandi akun demo |
 
 ---
 

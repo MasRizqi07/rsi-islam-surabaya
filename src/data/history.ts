@@ -4,13 +4,9 @@
  */
 
 import { HOSPITAL_FACTS, SERVICE_YEARS } from './facts';
+import { HistoryMilestone } from './types';
 
-export interface HistoryMilestone {
-  year: string;
-  title: string;
-  description: string;
-  tag?: string;
-}
+export type { HistoryMilestone };
 
 export const HISTORY_TIMELINE: HistoryMilestone[] = [
   {

@@ -2,9 +2,8 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { Specialty } from '@/data/types';
+import { Specialty, CLINIC_GROUPS } from '@/data/types';
 import { HOSPITAL_FACTS } from '@/data/facts';
-import { CLINIC_GROUPS } from '@/data/specialties';
 import {
   Stethoscope,
   ArrowRight,

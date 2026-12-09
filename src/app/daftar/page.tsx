@@ -1,5 +1,6 @@
 import { RegistrationWizardClient } from '@/components/daftar/RegistrationWizardClient';
 import { HOSPITAL_FACTS } from '@/data/facts';
+import { getDoctors, getSpecialties } from '@/server/repositories';
 import { CalendarCheck } from 'lucide-react';
 
 export const metadata = {
@@ -8,7 +9,12 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function DaftarPage() {
+export default async function DaftarPage() {
+  const [specialties, doctors] = await Promise.all([
+    getSpecialties(),
+    getDoctors(),
+  ]);
+
   return (
     <div className="py-4 sm:py-6 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
       
@@ -38,8 +44,8 @@ export default function DaftarPage() {
         </div>
       </div>
 
-      {/* FORMULIR PENDAFTARAN WIZARD (STATIC PRE-RENDERED) */}
-      <RegistrationWizardClient />
+      {/* FORMULIR PENDAFTARAN WIZARD (STATIC PRE-RENDERED FROM DB) */}
+      <RegistrationWizardClient specialties={specialties} doctors={doctors} />
 
     </div>
   );

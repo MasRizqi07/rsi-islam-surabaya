@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { HOSPITAL_FACTS, SERVICE_YEARS } from '@/data/facts';
-import { SERVICES } from '@/data/services';
+import { getBedStatuses, getQuickSpecialties, getServices, getSpecialties, getTowerFloors } from '@/server/repositories';
 import { BedStatusWidget } from '@/components/home/BedStatusWidget';
 import { QuickDoctorSearch } from '@/components/home/QuickDoctorSearch';
 import { TowerTeaser } from '@/components/home/TowerTeaser';
@@ -18,8 +18,9 @@ import {
   ArrowRight,
 } from 'lucide-react';
 
-export default function HomePage() {
-  const featuredServices = SERVICES.slice(0, 6);
+export default async function HomePage() {
+  const [services, specialties, quickSpecialties, towerFloors, bedStatuses] = await Promise.all([getServices(), getSpecialties(), getQuickSpecialties(), getTowerFloors(), getBedStatuses()]);
+  const featuredServices = services.slice(0, 6);
   const { contact, ratings } = HOSPITAL_FACTS;
 
   return (
@@ -142,7 +143,7 @@ export default function HomePage() {
 
       {/* 3. SECTION STATUS KETERSEDIAAN KAMAR (BED STATUS WIDGET) */}
       <section aria-label="Ketersediaan Kamar Rawat Inap" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <BedStatusWidget />
+        <BedStatusWidget initialBeds={bedStatuses} />
       </section>
 
       {/* 4. SECTION LAYANAN MEDIS TERPADU (6 KARTU) */}
@@ -352,12 +353,12 @@ export default function HomePage() {
 
       {/* 6. SECTION TEASER TOWER DIRECTORY */}
       <section aria-label="Eksplorasi Tower Directory" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <TowerTeaser />
+        <TowerTeaser towerFloors={towerFloors} />
       </section>
 
       {/* 7. SECTION CARI DOKTER MINI */}
       <section aria-label="Form Pencarian Cepat Dokter" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <QuickDoctorSearch />
+        <QuickDoctorSearch specialties={specialties} quickSpecialties={quickSpecialties} />
       </section>
 
       {/* 8. SECTION BUKTI SOSIAL (GOOGLE REVIEWS DENGAN AS OF) */}

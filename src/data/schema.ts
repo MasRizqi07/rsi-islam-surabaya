@@ -24,6 +24,7 @@ export const DoctorSchema = z.object({
   schedule: z.array(DoctorScheduleSchema).min(1),
   bio: z.string().min(10),
   isFictional: z.literal(true), // Wajib true literal (PRD §9)
+  isIllustrative: z.literal(true).optional(),
 });
 
 export const SpecialtySchema = z.object({
@@ -43,16 +44,36 @@ export const ServiceSchema = z.object({
   floor: z.number().int().min(0).max(13),
   open24h: z.boolean(),
   highlight: z.boolean(),
+  verified: z.boolean().optional(),
   sourceNote: z.string().min(5),
 });
 
-export const FloorInfoSchema = z.object({
-  buildingId: BuildingIdSchema,
-  floor: z.number().int().min(0).max(13),
-  label: z.string().min(2),
-  serviceSlugs: z.array(z.string()),
-  known: z.boolean(),
-  description: z.string().optional(),
+export const BuildingSchema = z.object({
+  id: BuildingIdSchema,
+  name: z.string().min(2),
+  totalFloors: z.number().int().min(1).max(20),
+});
+
+export const FloorInfoSchema = z
+  .object({
+    buildingId: BuildingIdSchema,
+    floor: z.number().int().min(0).max(13),
+    label: z.string().min(2),
+    serviceSlugs: z.array(z.string()),
+    known: z.boolean(),
+    verified: z.boolean().optional(),
+    sourceNote: z.string().optional(),
+    description: z.string().optional(),
+  })
+  .refine((f) => !f.verified || Boolean(f.sourceNote && f.sourceNote.trim().length > 0), {
+    message: 'Floor terverifikasi wajib memiliki sourceNote',
+  });
+
+export const HistoryMilestoneSchema = z.object({
+  year: z.string().regex(/^\d{4}$/, 'Tahun wajib 4 digit'),
+  title: z.string().min(3),
+  description: z.string().min(10),
+  tag: z.string().optional(),
 });
 
 export const BedStatusItemSchema = z.object({

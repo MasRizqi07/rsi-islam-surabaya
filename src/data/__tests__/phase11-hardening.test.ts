@@ -178,9 +178,9 @@ describe('Phase 11 Hardening, Security Headers, Rate Limiting (S10) & S1–S11 M
       expect(docCount).toBe(24);
 
       const specCount = await prisma.specialty.count();
-      expect(specCount).toBe(17);
+      expect(specCount).toBe(20);
 
-      const floorCount = await prisma.towerFloor.count({ where: { buildingId: 'tower' } });
+      const floorCount = await prisma.floor.count({ where: { buildingId: 'tower' } });
       expect(floorCount).toBe(13);
     });
 

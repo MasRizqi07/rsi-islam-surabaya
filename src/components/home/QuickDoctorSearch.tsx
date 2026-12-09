@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { SPECIALTIES, QUICK_SPECIALTIES } from '@/data/specialties';
+import type { Specialty } from '@/data/types';
 import { Search, Stethoscope, Calendar } from 'lucide-react';
 
 const DAYS = [
@@ -15,7 +15,12 @@ const DAYS = [
   { value: 'sabtu', label: 'Sabtu' },
 ];
 
-export function QuickDoctorSearch() {
+interface QuickDoctorSearchProps {
+  specialties: Specialty[];
+  quickSpecialties: Specialty[];
+}
+
+export function QuickDoctorSearch({ specialties, quickSpecialties }: QuickDoctorSearchProps) {
   const router = useRouter();
   const [specialtyId, setSpecialtyId] = useState('all');
   const [hari, setHari] = useState('all');
@@ -57,8 +62,8 @@ export function QuickDoctorSearch() {
             onChange={(e) => setSpecialtyId(e.target.value)}
             className="w-full min-h-[48px] pl-11 pr-8 py-2.5 rounded-xl bg-ivory text-tower-950 font-medium text-sm border-2 border-transparent focus:border-gold-500 focus:outline-none focus:ring-0 shadow-sm"
           >
-            <option value="all">Semua Poliklinik (20 Poli)</option>
-            {SPECIALTIES.map((s) => (
+            <option value="all">Semua Poliklinik ({specialties.length} Poli)</option>
+            {specialties.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
               </option>
@@ -105,7 +110,7 @@ export function QuickDoctorSearch() {
         <span className="text-ivory/60 text-[11px] font-bold uppercase tracking-wider">
           Pilihan Cepat:
         </span>
-        {QUICK_SPECIALTIES.map((pill) => (
+        {quickSpecialties.map((pill) => (
           <button
             key={pill.id}
             type="button"

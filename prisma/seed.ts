@@ -1,22 +1,61 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { HOSPITAL_FACTS } from '../src/data/facts';
 import { DOCTORS } from '../src/data/doctors';
 import { SPECIALTIES } from '../src/data/specialties';
 import { SERVICES } from '../src/data/services';
 import { TOWER_FLOORS, GRAHA_FLOORS } from '../src/data/buildings';
+import { HISTORY_TIMELINE } from '../src/data/history';
 import { BED_STATUS_ITEMS } from '../src/data/bed-status';
-import { setupDatabase } from '../scripts/setup-db';
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('=== MEMULAI SEEDING DATABASE RSI ISLAM SURABAYA (PRD v3.0) ===');
+  console.log('=== MEMULAI SEEDING DATABASE RSI ISLAM SURABAYA (P1.3 IDEMPOTENT) ===');
 
-  // 1. Eksekusi setup migrasi constraint DB (S-5 / US-4)
-  await setupDatabase();
+  // 1. Seed 2 Building records (tower & graha) before Floor/Service foreign keys.
+  const buildings = [
+    {
+      id: 'tower',
+      name: HOSPITAL_FACTS.buildings.tower.name,
+      totalFloors: HOSPITAL_FACTS.buildings.tower.floors,
+    },
+    {
+      id: 'graha',
+      name: HOSPITAL_FACTS.buildings.graha.name,
+      totalFloors: HOSPITAL_FACTS.buildings.graha.floors,
+    },
+  ];
 
-  // 2. Seed 20 Poliklinik Rawat Jalan
-  // 20 poliklinik terverifikasi dari Lampiran A PRD v2.0
+  for (const b of buildings) {
+    await prisma.building.upsert({
+      where: { id: b.id },
+      update: { name: b.name, totalFloors: b.totalFloors },
+      create: b,
+    });
+  }
+
+  // 2. Seed all 20 Specialties from src/data/specialties.ts.
+  for (const spec of SPECIALTIES) {
+    await prisma.specialty.upsert({
+      where: { id: spec.id },
+      update: {
+        name: spec.name,
+        group: spec.group,
+        summary: spec.summary,
+        iconName: spec.iconName,
+      },
+      create: {
+        id: spec.id,
+        name: spec.name,
+        group: spec.group,
+        summary: spec.summary,
+        iconName: spec.iconName,
+      },
+    });
+  }
+
+  // 3. Seed 20 Polyclinics linked to Specialties (for Phase 9-10 appointments compatibility).
   const polyclinicData = SPECIALTIES.map((spec) => {
     let buildingId = 'graha';
     let floor = 0;
@@ -40,6 +79,7 @@ async function main() {
       name: spec.name.startsWith('Poliklinik') ? spec.name : `Poliklinik ${spec.name}`,
       buildingId,
       floor,
+      specialtyId: spec.id,
     };
   });
 
@@ -50,49 +90,13 @@ async function main() {
         name: poli.name,
         buildingId: poli.buildingId,
         floor: poli.floor,
+        specialtyId: poli.specialtyId,
       },
-      create: {
-        id: poli.id,
-        name: poli.name,
-        buildingId: poli.buildingId,
-        floor: poli.floor,
-      },
+      create: poli,
     });
   }
-  console.log(` [DB] 20 Poliklinik seeded (upsert idempotent)`);
 
-  // 3. Seed 17 Spesialisasi yang memiliki dokter
-  // Mengambil 17 spesialisasi yang dinaungi oleh 24 dokter fiktif
-  const doctorSpecialtyIds = new Set(DOCTORS.map((d) => d.specialtyId));
-  const activeSpecialties = SPECIALTIES.filter((s) => doctorSpecialtyIds.has(s.id));
-
-  for (const spec of activeSpecialties) {
-    await prisma.specialty.upsert({
-      where: { id: spec.id },
-      update: {
-        name: spec.name,
-        group: spec.group,
-        summary: spec.summary,
-        iconName: spec.iconName,
-      },
-      create: {
-        id: spec.id,
-        name: spec.name,
-        group: spec.group,
-        summary: spec.summary,
-        iconName: spec.iconName,
-      },
-    });
-
-    // Hubungkan polyclinic ke specialty
-    await prisma.polyclinic.update({
-      where: { id: spec.id },
-      data: { specialtyId: spec.id },
-    });
-  }
-  console.log(` [DB] ${activeSpecialties.length} Spesialisasi dokter seeded (target: 17)`);
-
-  // 4. Seed 24 Dokter Fiktif + Jadwal Mingguan
+  // 4. Seed 24 illustrative Doctors and weekly schedules (isIllustrative = true wajib).
   for (const doc of DOCTORS) {
     const doctorRecord = await prisma.doctor.upsert({
       where: { slug: doc.slug },
@@ -105,6 +109,7 @@ async function main() {
         poli: doc.poli,
         bio: doc.bio,
         isFictional: true,
+        isIllustrative: true,
         polyclinicId: doc.specialtyId,
       },
       create: {
@@ -117,11 +122,11 @@ async function main() {
         poli: doc.poli,
         bio: doc.bio,
         isFictional: true,
+        isIllustrative: true,
         polyclinicId: doc.specialtyId,
       },
     });
 
-    // Hapus jadwal lama dokter ini lalu recreate (idempoten per dokter)
     await prisma.doctorSchedule.deleteMany({
       where: { doctorId: doctorRecord.id },
     });
@@ -139,9 +144,8 @@ async function main() {
       });
     }
   }
-  console.log(` [DB] 24 Dokter fiktif + jadwal mingguan seeded (semua isFictional=true)`);
 
-  // 5. Seed 8 Layanan Terpadu
+  // 5. Seed 8 verified Services with mandatory non-empty sourceNote.
   for (const s of SERVICES) {
     await prisma.service.upsert({
       where: { slug: s.slug },
@@ -153,6 +157,7 @@ async function main() {
         floor: s.floor,
         open24h: s.open24h,
         highlight: s.highlight,
+        verified: true,
         sourceNote: s.sourceNote,
       },
       create: {
@@ -165,16 +170,21 @@ async function main() {
         floor: s.floor,
         open24h: s.open24h,
         highlight: s.highlight,
+        verified: true,
         sourceNote: s.sourceNote,
       },
     });
   }
-  console.log(` [DB] 8 Layanan terpadu seeded`);
 
-  // 6. Seed Tower 13 Lantai + Graha Lantai (Register Konflik K4 dihormati penuh)
+  // 6. Seed 13 Tower floors + 6 Graha floors respecting K4 provenance rule.
   const allFloors = [...TOWER_FLOORS, ...GRAHA_FLOORS];
   for (const f of allFloors) {
-    await prisma.towerFloor.upsert({
+    const verified = f.known;
+    const sourceNote = verified
+      ? `Lampiran B PRD v2.0 / S1 rsisurabaya.com (${f.buildingId} lantai ${f.floor})`
+      : null;
+
+    await prisma.floor.upsert({
       where: {
         buildingId_floor: {
           buildingId: f.buildingId,
@@ -185,6 +195,8 @@ async function main() {
         label: f.label,
         serviceSlugs: f.serviceSlugs,
         known: f.known,
+        verified,
+        sourceNote,
         description: f.description ?? null,
       },
       create: {
@@ -193,13 +205,36 @@ async function main() {
         label: f.label,
         serviceSlugs: f.serviceSlugs,
         known: f.known,
+        verified,
+        sourceNote,
         description: f.description ?? null,
       },
     });
   }
-  console.log(` [DB] Tower 13 lantai & Graha floors seeded (data hanya di Lt. 2, 3, 4, 7 untuk Tower)`);
 
-  // 7. Seed Bed Status
+  // 7. Seed 15 History Milestones (1975-2026) keyed by sortOrder.
+  for (let i = 0; i < HISTORY_TIMELINE.length; i++) {
+    const milestone = HISTORY_TIMELINE[i];
+    const sortOrder = i + 1;
+    await prisma.historyMilestone.upsert({
+      where: { sortOrder },
+      update: {
+        year: milestone.year,
+        title: milestone.title,
+        description: milestone.description,
+        tag: milestone.tag ?? null,
+      },
+      create: {
+        sortOrder,
+        year: milestone.year,
+        title: milestone.title,
+        description: milestone.description,
+        tag: milestone.tag ?? null,
+      },
+    });
+  }
+
+  // 8. Seed 6 BedStatus items.
   for (const bed of BED_STATUS_ITEMS) {
     await prisma.bedStatus.upsert({
       where: { unit: bed.unit },
@@ -214,9 +249,8 @@ async function main() {
       },
     });
   }
-  console.log(` [DB] Bed status seeded (${BED_STATUS_ITEMS.length} unit)`);
 
-  // 8. Seed Akun Demo (Pasien & Admin) dengan password bcrypt hash (PRD US-2)
+  // 9. Seed demo accounts (preserved for existing Phase 8-11 integration tests).
   const patientHash = await bcrypt.hash('PasswordDemo123!', 10);
   const adminHash = await bcrypt.hash('AdminSecure123!', 10);
 
@@ -250,7 +284,6 @@ async function main() {
     },
   });
 
-  // Account entries untuk Better Auth compatibility
   await prisma.account.upsert({
     where: { id: `acc-${demoPatient.id}` },
     update: { password: patientHash },
@@ -275,39 +308,42 @@ async function main() {
     },
   });
 
-  console.log(' [DB] Akun demo seeded:');
-  console.log('      - Pasien: pasien.demo@rsi-surabaya.test (Role: PATIENT, password hash bcrypt)');
-  console.log('      - Admin: admin.demo@rsi-surabaya.test (Role: ADMIN, password hash bcrypt)');
+  // 10. Verify counts against fixture expectations (P1.7).
+  const counts = {
+    buildings: await prisma.building.count(),
+    specialties: await prisma.specialty.count(),
+    polyclinics: await prisma.polyclinic.count(),
+    doctors: await prisma.doctor.count(),
+    illustrativeDoctors: await prisma.doctor.count({ where: { isIllustrative: true } }),
+    schedules: await prisma.doctorSchedule.count(),
+    services: await prisma.service.count(),
+    towerFloors: await prisma.floor.count({ where: { buildingId: 'tower' } }),
+    towerVerifiedFloors: await prisma.floor.count({ where: { buildingId: 'tower', verified: true } }),
+    grahaFloors: await prisma.floor.count({ where: { buildingId: 'graha' } }),
+    historyMilestones: await prisma.historyMilestone.count(),
+    bedStatuses: await prisma.bedStatus.count(),
+  };
 
-  // 9. Verifikasi Invarian US-1
-  const docCount = await prisma.doctor.count();
-  const specCount = await prisma.specialty.count();
-  const poliCount = await prisma.polyclinic.count();
-  const serviceCount = await prisma.service.count();
-  const towerFloorCount = await prisma.towerFloor.count({ where: { buildingId: 'tower' } });
-  const towerKnownCount = await prisma.towerFloor.count({ where: { buildingId: 'tower', known: true } });
-  const allFictional = (await prisma.doctor.count({ where: { isFictional: true } })) === docCount;
-
-  console.log('\n=== VERIFIKASI AKSEPTANSI US-1 ===');
-  console.log(`- Total Dokter        : ${docCount} (Harus 24, semua isFictional=true: ${allFictional})`);
-  console.log(`- Total Spesialisasi  : ${specCount} (Harus 17)`);
-  console.log(`- Total Poliklinik    : ${poliCount} (Harus 20)`);
-  console.log(`- Total Layanan       : ${serviceCount} (Harus 8)`);
-  console.log(`- Tower 13 Lantai     : ${towerFloorCount} total lantai (Harus 13, dengan data di 4 lantai: ${towerKnownCount === 4})`);
+  console.log('\n=== RINGKASAN SEED DATABASE ===');
+  console.log(JSON.stringify(counts, null, 2));
 
   if (
-    docCount === 24 &&
-    allFictional &&
-    specCount === 17 &&
-    poliCount === 20 &&
-    serviceCount === 8 &&
-    towerFloorCount === 13 &&
-    towerKnownCount === 4
+    counts.buildings !== 2 ||
+    counts.specialties !== 20 ||
+    counts.polyclinics !== 20 ||
+    counts.doctors !== 24 ||
+    counts.illustrativeDoctors !== 24 ||
+    counts.services !== 8 ||
+    counts.towerFloors !== 13 ||
+    counts.towerVerifiedFloors !== 4 ||
+    counts.grahaFloors !== 6 ||
+    counts.historyMilestones !== 15 ||
+    counts.bedStatuses !== 6
   ) {
-    console.log('[SUCCESS] US-1 ACCEPTANCE CRITERIA 100% TERPENUHI!');
-  } else {
-    throw new Error('[FAILED] Data seeded tidak memenuhi kuota US-1!');
+    throw new Error(`Seed count mismatch: ${JSON.stringify(counts)}`);
   }
+
+  console.log('[OK] Seed idempoten selesai sesuai jumlah fixture.');
 }
 
 main()

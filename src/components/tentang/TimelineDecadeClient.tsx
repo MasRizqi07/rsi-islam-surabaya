@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { HistoryMilestone } from '@/data/history';
+import type { HistoryMilestone } from '@/data/types';
 
 interface TimelineDecadeClientProps {
   timeline: HistoryMilestone[];

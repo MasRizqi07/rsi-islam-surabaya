@@ -86,7 +86,7 @@ Pengujian otomatis Playwright pada 4 resolusi standar membuktikan **0 pelanggara
 3. **Karakter Data Demo Fiktif**: Seluruh data pasien, riwayat janji temu, dan 24 profil dokter bersifat fiktif simulasi (`isFictional: true`) guna mematuhi prinsip privasi PRD §5 dan UU PDP. Formulir pendaftaran tidak mengumpulkan NIK dan hanya memakai tanggal lahir simulasi (`patientBirthDate`).
 4. **Batasan Serverless Rate Limiter (S10)**: Rate limiter in-memory beroperasi per runtime node/instance. Dalam arsitektur serverless multi-instance tanpa Redis (di luar cakupan PRD §4.3), sliding window beroperasi pada memori instance masing-masing.
 5. **Kolom `userAgent` pada Sesi Better Auth**: Pelacakan IP dinonaktifkan (`disableIpTracking = true`), tetapi Better Auth v1.7.12 tetap menyimpan kolom `userAgent` pada tabel `Session` karena belum tersedia opsi untuk menonaktifkannya.
-6. **Ketergantungan Basis Data Lokal pada Pengujian Integrasi**: Suite integrasi (`db-phase7.test.ts`, `access-matrix-phase8.test.ts`, `phase9-appointments.test.ts`, `phase10-admin.test.ts`, `phase11-hardening.test.ts`, `phase4.spec.ts`) memerlukan koneksi PostgreSQL aktif sesuai `.env`, sedangkan workflow CI saat ini (`.github/workflows/ci.yml`) belum memasang service container Postgres (dijadwalkan pada P1.8).
+6. **Ketergantungan Basis Data pada Build & Pengujian (P1.6)**: Sejak P1, seluruh halaman publik membaca dari PostgreSQL melalui `src/server/repositories/*` tanpa fallback diam-diam ke fixture saat DB gagal. Oleh karena itu `npm run build`, `npm test`, dan `npm run test:e2e` membutuhkan koneksi PostgreSQL aktif (`DATABASE_URL`) yang sudah dimigrasi (`npx prisma migrate deploy`) dan di-seed (`npm run db:seed`). Workflow CI (`.github/workflows/ci.yml`) menyediakan service container `postgres:16`.
 
 ---
 
@@ -213,14 +213,15 @@ Proyek ini menerapkan protokol integritas fakta ketat berdasarkan audit sumber d
 
 ---
 
-## 🚀 Panduan Instalasi & Pengujian Lokal
+## Panduan Instalasi & Pengujian Lokal
 
 ### Prasyarat Sistem
-- **Node.js**: versi ≥ 20.0.0
-- **npm**: versi ≥ 10.0.0
+- **Node.js**: versi >= 22.0.0
+- **npm**: versi >= 10.0.0
+- **PostgreSQL**: PostgreSQL 16 (via `docker compose up -d` dari `docker-compose.yml` atau instalasi lokal).
 - **Sistem Operasi**: Kompatibel pada Windows (PowerShell), macOS, dan Linux.
 
-### 1. Kloning & Pemasangan Dependensi
+### 1. Kloning, Konfigurasi Env, & Persiapan Database (P1.1 sampai P1.6)
 ```powershell
 # Clone repositori dari GitHub
 git clone https://github.com/MasRizqi07/rsi-islam-surabaya.git
@@ -228,7 +229,20 @@ cd rsi-islam-surabaya
 
 # Pasang dependensi
 npm install
+
+# Salin contoh variabel lingkungan lalu sesuaikan DATABASE_URL
+Copy-Item .env.example .env
+
+# Jalankan PostgreSQL 16 lokal (Docker)
+docker compose up -d
+
+# Terapkan migrasi Prisma dan isi data awal idempoten
+npx prisma migrate deploy
+npm run db:seed
 ```
+
+> [!IMPORTANT]
+> **Konsekuensi Build (P1.6):** `npm run build` (`next build`) dan `generateStaticParams` membaca langsung dari PostgreSQL melalui `src/server/repositories/*` tanpa fallback diam-diam ke fixture `src/data/*`. Pastikan PostgreSQL berjalan serta `npx prisma migrate deploy` dan `npm run db:seed` sudah dijalankan sebelum `npm run build`. Pada GitHub Actions (`.github/workflows/ci.yml`), proses ini menggunakan service container `postgres:16`.
 
 ### 2. Menjalankan Server Pengembangan
 ```powershell
@@ -236,9 +250,9 @@ npm run dev
 ```
 Buka peramban pada alamat `http://localhost:3000`.
 
-### 3. Kompilasi Produksi (SSG Turbopack) & Server Produksi
+### 3. Kompilasi Produksi (DB-backed Static/SSG) & Server Produksi
 ```powershell
-# Kompilasi seluruh 43 rute statis
+# Pastikan DB telah dimigrasi dan di-seed, lalu kompilasi 54 rute (43 statis/SSG + 11 API)
 npm run build
 
 # Jalankan server produksi lokal

@@ -2,7 +2,7 @@ import Image from 'next/image';
 import { DoctorListClient } from './DoctorListClient';
 import { HOSPITAL_FACTS } from '@/data/facts';
 import { Stethoscope, AlertCircle } from 'lucide-react';
-import { getDoctorsFromDb, getSpecialtiesFromDb } from '@/lib/db-queries';
+import { getDoctors, getSpecialties } from '@/server/repositories';
 
 export const metadata = {
   title: `Direktori & Jadwal Praktik Dokter · ${HOSPITAL_FACTS.name}`,
@@ -11,8 +11,10 @@ export const metadata = {
 };
 
 export default async function DokterPage() {
-  const doctors = await getDoctorsFromDb();
-  const specialties = await getSpecialtiesFromDb();
+  const [doctors, specialties] = await Promise.all([
+    getDoctors(),
+    getSpecialties(),
+  ]);
 
   return (
     <div className="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">

@@ -1,8 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { SERVICES } from '@/data/services';
-import { DOCTORS } from '@/data/doctors';
 import { HOSPITAL_FACTS } from '@/data/facts';
+import { getDoctors, getServiceBySlug, getServiceSlugs } from '@/server/repositories';
 import {
   Building2,
   Clock,
@@ -12,15 +11,14 @@ import {
   FileText,
 } from 'lucide-react';
 
-export function generateStaticParams() {
-  return SERVICES.map((s) => ({
-    slug: s.slug,
-  }));
+export async function generateStaticParams() {
+  const slugs = await getServiceSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const service = SERVICES.find((s) => s.slug === slug);
+  const service = await getServiceBySlug(slug);
   if (!service) return { title: 'Layanan Tidak Ditemukan' };
 
   return {
@@ -32,14 +30,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const service = SERVICES.find((s) => s.slug === slug);
+  const [service, doctors] = await Promise.all([
+    getServiceBySlug(slug),
+    getDoctors(),
+  ]);
 
   if (!service) {
     notFound();
   }
 
   // Cari dokter yang relevan dengan layanan ini
-  const relatedDoctors = DOCTORS.slice(0, 3);
+  const relatedDoctors = doctors.slice(0, 3);
 
   const floorLabel =
     service.buildingId === 'tower'

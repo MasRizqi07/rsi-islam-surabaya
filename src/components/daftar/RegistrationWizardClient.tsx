@@ -3,10 +3,8 @@
 import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRegistrationStore, validatePatientBirthDate } from '@/stores/registration-store';
-import { SPECIALTIES } from '@/data/specialties';
-import { DOCTORS } from '@/data/doctors';
 import { HOSPITAL_FACTS } from '@/data/facts';
-import { Penjamin } from '@/data/types';
+import type { Doctor, Penjamin, Specialty } from '@/data/types';
 import {
   Calendar,
   Clock,
@@ -20,7 +18,15 @@ import {
   Search,
 } from 'lucide-react';
 
-export function RegistrationWizardClient() {
+interface RegistrationWizardClientProps {
+  specialties: Specialty[];
+  doctors: Doctor[];
+}
+
+export function RegistrationWizardClient({
+  specialties,
+  doctors,
+}: RegistrationWizardClientProps) {
 
   const {
     step,
@@ -55,7 +61,7 @@ export function RegistrationWizardClient() {
     const paramSpecialty = searchParams.get('spesialis');
 
     if (paramDoctor) {
-      const doc = DOCTORS.find((d) => d.slug === paramDoctor);
+      const doc = doctors.find((d) => d.slug === paramDoctor);
       if (doc) {
         setDoctor(doc.slug, doc.specialtyId);
         setStep(3);
@@ -64,38 +70,38 @@ export function RegistrationWizardClient() {
     }
 
     if (paramSpecialty) {
-      const spec = SPECIALTIES.find((s) => s.id === paramSpecialty);
+      const spec = specialties.find((s) => s.id === paramSpecialty);
       if (spec) {
         setSpecialtyId(spec.id);
         setStep(3);
       }
     }
-  }, [setDoctor, setSpecialtyId, setStep]);
+  }, [doctors, specialties, setDoctor, setSpecialtyId, setStep]);
 
   // Daftar poliklinik terfilter pencarian
   const filteredSpecialties = useMemo(() => {
-    if (!searchPoli.trim()) return SPECIALTIES;
+    if (!searchPoli.trim()) return specialties;
     const q = searchPoli.toLowerCase();
-    return SPECIALTIES.filter(
+    return specialties.filter(
       (s) => s.name.toLowerCase().includes(q) || s.summary.toLowerCase().includes(q)
     );
-  }, [searchPoli]);
+  }, [searchPoli, specialties]);
 
   // Daftar dokter yang sesuai dengan poliklinik terpilih
   const availableDoctors = useMemo(() => {
     if (!specialtyId) return [];
-    return DOCTORS.filter((d) => {
+    return doctors.filter((d) => {
       const matchSpec = d.specialtyId === specialtyId;
       if (!penjamin || penjamin === 'umum' || penjamin === 'asuransi') return matchSpec;
       // Jika BPJS, periksa apakah dokter menerima BPJS
       return matchSpec && d.penjamin.includes('bpjs');
     });
-  }, [specialtyId, penjamin]);
+  }, [specialtyId, penjamin, doctors]);
 
   // Dokter yang sedang dipilih
   const selectedDoctor = useMemo(() => {
-    return DOCTORS.find((d) => d.slug === doctorSlug);
-  }, [doctorSlug]);
+    return doctors.find((d) => d.slug === doctorSlug);
+  }, [doctorSlug, doctors]);
 
   // Generator tanggal kunjungan berdasarkan jadwal praktik dokter
   const availableDates = useMemo(() => {
@@ -416,7 +422,7 @@ export function RegistrationWizardClient() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[480px] overflow-y-auto pr-1">
             {filteredSpecialties.map((spec) => {
               const isSelected = specialtyId === spec.id;
-              const doctorCount = DOCTORS.filter((d) => d.specialtyId === spec.id).length;
+              const doctorCount = doctors.filter((d) => d.specialtyId === spec.id).length;
 
               return (
                 <button

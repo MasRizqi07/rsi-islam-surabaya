@@ -1,5 +1,5 @@
-// Prisma Schema for RSI Islam Surabaya A. Yani ("Hijau Tower" Demo Fullstack)
-// PRD v3.0 Specification
+// Prisma Schema for RSI Islam Surabaya A. Yani ("Hijau Tower")
+// Derived from src/data/schema.ts (P1.2) plus existing Phase 8-11 models
 
 generator client {
   provider = "prisma-client-js"
@@ -10,9 +10,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// -----------------------------------------------------------------------------
-// CORE CLINICAL & HOSPITAL ENTITIES
-// -----------------------------------------------------------------------------
+// Core clinical, architectural, and historical entities (P1.2)
 
 model Specialty {
   id          String       @id
@@ -28,38 +26,39 @@ model Specialty {
 }
 
 model Polyclinic {
-  id          String        @id
-  name        String
-  buildingId  String        // tower | graha
-  floor       Int
-  specialtyId String?
-  specialty   Specialty?    @relation(fields: [specialtyId], references: [id])
-  doctors     Doctor[]
+  id           String        @id
+  name         String
+  buildingId   String        // tower | graha
+  floor        Int
+  specialtyId  String?
+  specialty    Specialty?    @relation(fields: [specialtyId], references: [id])
+  doctors      Doctor[]
   appointments Appointment[]
 
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 }
 
 model Doctor {
-  id           String           @id @default(cuid())
-  slug         String           @unique
-  name         String
-  title        String
-  specialtyId  String
-  specialty    Specialty        @relation(fields: [specialtyId], references: [id])
-  subSpecialty String?
-  penjamin     String[]         // ['bpjs', 'umum', 'asuransi']
-  poli         String[]         // ['reguler', 'eksekutif']
-  bio          String
-  isFictional  Boolean          @default(true) // Wajib true (PRD §5)
-  polyclinicId String?
-  polyclinic   Polyclinic?      @relation(fields: [polyclinicId], references: [id])
-  schedules    DoctorSchedule[]
-  appointments Appointment[]
+  id             String           @id @default(cuid())
+  slug           String           @unique
+  name           String
+  title          String
+  specialtyId    String
+  specialty      Specialty        @relation(fields: [specialtyId], references: [id], onDelete: Restrict)
+  subSpecialty   String?
+  penjamin       String[]         // ['bpjs', 'umum', 'asuransi']
+  poli           String[]         // ['reguler', 'eksekutif']
+  bio            String
+  isFictional    Boolean          @default(true) // Wajib true untuk seluruh seed
+  isIllustrative Boolean          @default(true) // Wajib true untuk seluruh seed (P1.2)
+  polyclinicId   String?
+  polyclinic     Polyclinic?      @relation(fields: [polyclinicId], references: [id])
+  schedules      DoctorSchedule[]
+  appointments   Appointment[]
 
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
 }
 
 model DoctorSchedule {
@@ -78,35 +77,63 @@ model DoctorSchedule {
   @@index([doctorId, hari])
 }
 
-model Service {
-  id          String   @id
-  slug        String   @unique
+model Building {
+  id          String    @id // tower | graha
   name        String
-  summary     String
-  description String
-  buildingId  String   // tower | graha
-  floor       Int
-  open24h     Boolean  @default(false)
-  highlight   Boolean  @default(false)
-  sourceNote  String
+  totalFloors Int
+  floors      Floor[]
+  services    Service[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }
 
-model TowerFloor {
+model Floor {
   id           String   @id @default(cuid())
-  buildingId   String   // tower | graha
+  buildingId   String   // FK -> Building.id ('tower' | 'graha')
+  building     Building @relation(fields: [buildingId], references: [id], onDelete: Restrict)
   floor        Int
   label        String
   serviceSlugs String[]
   known        Boolean  // false jika informasi tidak tersedia publik (K4)
+  verified     Boolean  @default(false) // DB CHECK: verified = true mewajibkan sourceNote tidak kosong
+  sourceNote   String?  // Provenance sumber publik
   description  String?
 
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
   @@unique([buildingId, floor])
+}
+
+model Service {
+  id          String   @id
+  slug        String   @unique
+  name        String
+  summary     String
+  description String
+  buildingId  String   // FK -> Building.id ('tower' | 'graha')
+  building    Building @relation(fields: [buildingId], references: [id], onDelete: Restrict)
+  floor       Int
+  open24h     Boolean  @default(false)
+  highlight   Boolean  @default(false)
+  verified    Boolean  @default(true) // DB CHECK: verified = true mewajibkan sourceNote tidak kosong
+  sourceNote  String?  // Provenance sumber publik
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model HistoryMilestone {
+  id          String   @id @default(cuid())
+  sortOrder   Int      @unique
+  year        String
+  title       String
+  description String
+  tag         String?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model BedStatus {
@@ -120,9 +147,7 @@ model BedStatus {
   updatedAt     DateTime @updatedAt
 }
 
-// -----------------------------------------------------------------------------
-// AUTHENTICATION & DEMO USERS (Better Auth compatible)
-// -----------------------------------------------------------------------------
+// Existing authentication, appointments, and audit models
 
 model User {
   id            String        @id @default(cuid())
@@ -179,28 +204,24 @@ model Verification {
   updatedAt  DateTime @updatedAt
 }
 
-// -----------------------------------------------------------------------------
-// APPOINTMENTS & AUDIT LOGS
-// -----------------------------------------------------------------------------
-
 model Appointment {
-  id                String     @id @default(cuid())
-  appointmentNumber String     @unique
+  id                String      @id @default(cuid())
+  appointmentNumber String      @unique
   patientId         String
-  patient           User       @relation(fields: [patientId], references: [id])
+  patient           User        @relation(fields: [patientId], references: [id])
   doctorId          String
-  doctor            Doctor     @relation(fields: [doctorId], references: [id])
+  doctor            Doctor      @relation(fields: [doctorId], references: [id])
   polyclinicId      String?
   polyclinic        Polyclinic? @relation(fields: [polyclinicId], references: [id])
-  appointmentDate   String     // YYYY-MM-DD
-  timeSlot          String     // HH:mm
-  penjamin          String     // bpjs | umum | asuransi
-  poli              String     // reguler | eksekutif
-  status            String     @default("BOOKED") // BOOKED | COMPLETED | CANCELLED | NO_SHOW
-  idempotencyKey    String?    @unique
+  appointmentDate   String      // YYYY-MM-DD
+  timeSlot          String      // HH:mm
+  penjamin          String      // bpjs | umum | asuransi
+  poli              String      // reguler | eksekutif
+  status            String      @default("BOOKED") // BOOKED | COMPLETED | CANCELLED | NO_SHOW
+  idempotencyKey    String?     @unique
 
-  createdAt         DateTime   @default(now())
-  updatedAt         DateTime   @updatedAt
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
 
   auditLogs         AuditLog[]
 
@@ -212,13 +233,13 @@ model AuditLog {
   id            String       @id @default(cuid())
   actorId       String?
   actor         User?        @relation(fields: [actorId], references: [id])
-  action        String       // LOGIN_SUCCESS | LOGIN_FAILED | APPOINTMENT_CREATED | APPOINTMENT_CANCELLED | APPOINTMENT_STATUS_CHANGED | BED_STATUS_CHANGED
-  resource      String       // appointment/{id}, auth/session, bed-status/{unit}
+  action        String
+  resource      String
   statusBefore  String?
   statusAfter   String?
   appointmentId String?
   appointment   Appointment? @relation(fields: [appointmentId], references: [id])
-  details       String?      // No IP, No user-agent, No email (PRD §5)
+  details       String?
   timestamp     DateTime     @default(now())
 
   @@index([actorId])

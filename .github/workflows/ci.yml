@@ -12,8 +12,27 @@ on:
 
 jobs:
   verify:
-    name: Verify Typecheck, Lint, Test, Build & E2E
+    name: Verify Typecheck, Lint, Migrate, Seed, Test, Build & E2E
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgrespassword
+          POSTGRES_DB: rsi_islam_tower
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgrespassword@localhost:5432/rsi_islam_tower?schema=public
+      BETTER_AUTH_SECRET: ci-only-ephemeral-secret-minimum-32-chars-ok
+      BETTER_AUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -27,13 +46,24 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      - name: Prisma Migrate Deploy
+        run: npx prisma migrate deploy
+
+      - name: Verify Prisma Migrate Diff (No Drift)
+        run: npx prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --exit-code
+
+      - name: Seed Database (Idempotent 2x)
+        run: |
+          npm run db:seed
+          npm run db:seed
+
       - name: Typecheck
         run: npm run typecheck
 
       - name: Lint
         run: npm run lint
 
-      - name: Unit Tests (Vitest)
+      - name: Unit & Integration Tests (Vitest + PostgreSQL 16)
         run: npm test
 
       - name: Check Hospital Facts
@@ -45,8 +75,15 @@ jobs:
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Build Next.js (SSG)
+      - name: Build Next.js (DB-backed Static/SSG)
         run: npm run build
+
+      - name: Verify Static Bundle Has No DB Secrets
+        run: |
+          if grep -rnE "DATABASE_URL|postgres://" .next/static; then
+            echo "Found forbidden DB secret or URL in .next/static"
+            exit 1
+          fi
 
       - name: End-to-End Tests (Playwright)
         run: npm run test:e2e

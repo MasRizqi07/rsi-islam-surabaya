@@ -1,10 +1,6 @@
-import { Specialty } from './types';
+import { Specialty, CLINIC_GROUPS } from './types';
 
-export const CLINIC_GROUPS = {
-  DASAR: 'dasar',
-  SPESIALISTIK: 'spesialistik',
-  PENUNJANG: 'penunjang',
-} as const;
+export { CLINIC_GROUPS };
 
 /**
  * 20 POLIKLINIK RAWAT JALAN TERVERIFIKASI

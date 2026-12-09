@@ -1,14 +1,18 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { BED_STATUS_ITEMS } from '@/data/bed-status';
-import { BedStatusItem } from '@/data/types';
+import type { BedStatusItem } from '@/data/types';
 import { HOSPITAL_FACTS } from '@/data/facts';
 import { Bed, AlertCircle, CheckCircle, Clock } from 'lucide-react';
 
-export function BedStatusWidget({ isTeaser = false }: { isTeaser?: boolean }) {
+interface BedStatusWidgetProps {
+  initialBeds?: BedStatusItem[];
+  isTeaser?: boolean;
+}
+
+export function BedStatusWidget({ initialBeds = [], isTeaser = false }: BedStatusWidgetProps) {
   const [items, setItems] = useState<BedStatusItem[]>(
-    isTeaser ? BED_STATUS_ITEMS.slice(0, 4) : BED_STATUS_ITEMS
+    isTeaser ? initialBeds.slice(0, 4) : initialBeds
   );
 
   useEffect(() => {
@@ -20,7 +24,7 @@ export function BedStatusWidget({ isTeaser = false }: { isTeaser?: boolean }) {
         }
       })
       .catch(() => {
-        // Fallback default fixture
+        // Keep server-rendered DB snapshot if live refresh fails.
       });
   }, [isTeaser]);
 

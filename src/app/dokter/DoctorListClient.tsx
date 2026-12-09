@@ -3,10 +3,8 @@
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { DOCTORS } from '@/data/doctors';
-import { SPECIALTIES } from '@/data/specialties';
 import { filterDoctors } from '@/lib/data-utils';
-import { Doctor, Specialty, Hari, Penjamin, PoliCategory } from '@/data/types';
+import type { Doctor, Specialty, Hari, Penjamin, PoliCategory } from '@/data/types';
 
 import {
   Search,
@@ -34,11 +32,11 @@ interface DoctorListClientProps {
 }
 
 export function DoctorListClient({
-  initialDoctors,
-  initialSpecialties,
+  initialDoctors = [],
+  initialSpecialties = [],
 }: DoctorListClientProps = {}) {
-  const doctors = initialDoctors ?? DOCTORS;
-  const specialties = initialSpecialties ?? SPECIALTIES;
+  const doctors = initialDoctors;
+  const specialties = initialSpecialties;
   const pathname = usePathname();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -282,7 +280,7 @@ export function DoctorListClient({
 
             {selectedSpecialty !== 'all' && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tower-100 text-tower-900 font-semibold border border-tower-600/20 text-xs">
-                <span>Poli: {SPECIALTIES.find((s) => s.id === selectedSpecialty)?.name || selectedSpecialty}</span>
+                <span>Poli: {specialties.find((s) => s.id === selectedSpecialty)?.name || selectedSpecialty}</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -386,7 +384,7 @@ export function DoctorListClient({
           /* GRID KARTU DOKTER */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredDoctors.map((doc) => {
-              const specialty = SPECIALTIES.find((s) => s.id === doc.specialtyId);
+              const specialty = specialties.find((s) => s.id === doc.specialtyId);
               const initials = doc.name
                 .replace(/^dr\.\s*/i, '')
                 .split(' ')

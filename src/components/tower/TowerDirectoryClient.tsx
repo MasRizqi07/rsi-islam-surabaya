@@ -2,11 +2,9 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
-import { TOWER_FLOORS, GRAHA_FLOORS } from '@/data/buildings';
-import { SERVICES } from '@/data/services';
 import { HOSPITAL_FACTS } from '@/data/facts';
 import { BedStatusWidget } from '@/components/home/BedStatusWidget';
-import { BuildingId, FloorInfo } from '@/data/types';
+import type { BedStatusItem, BuildingId, FloorInfo, Service } from '@/data/types';
 import {
   Building2,
   ShieldCheck,
@@ -20,13 +18,25 @@ import {
   CornerDownRight,
 } from 'lucide-react';
 
-export function TowerDirectoryClient() {
+interface TowerDirectoryClientProps {
+  towerFloors: FloorInfo[];
+  grahaFloors: FloorInfo[];
+  services: Service[];
+  initialBeds: BedStatusItem[];
+}
+
+export function TowerDirectoryClient({
+  towerFloors,
+  grahaFloors,
+  services,
+  initialBeds,
+}: TowerDirectoryClientProps) {
   const [activeBuilding, setActiveBuilding] = useState<BuildingId>('tower');
   const [selectedFloor, setSelectedFloor] = useState<number>(4);
   const [onlyVerified, setOnlyVerified] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
 
-  const currentFloors = activeBuilding === 'tower' ? TOWER_FLOORS : GRAHA_FLOORS;
+  const currentFloors = activeBuilding === 'tower' ? towerFloors : grahaFloors;
 
   // Filtered floors based on verified toggle
   const visibleFloors = useMemo(() => {
@@ -42,7 +52,7 @@ export function TowerDirectoryClient() {
     const fStr = params.get('lantai');
     if (b === 'tower' || b === 'graha') {
       setActiveBuilding(b);
-      const floors = b === 'tower' ? TOWER_FLOORS : GRAHA_FLOORS;
+      const floors = b === 'tower' ? towerFloors : grahaFloors;
       if (fStr !== null) {
         const parsed = parseInt(fStr, 10);
         if (floors.some((fl) => fl.floor === parsed)) {
@@ -50,7 +60,7 @@ export function TowerDirectoryClient() {
         }
       }
     }
-  }, []);
+  }, [towerFloors, grahaFloors]);
 
   // Update URL searchParams via window.history.replaceState agar tanpa overhead
   const updateParams = useCallback(
@@ -110,7 +120,7 @@ export function TowerDirectoryClient() {
   const activeFloorData =
     currentFloors.find((f) => f.floor === selectedFloor) || currentFloors[0];
 
-  const matchedServices = SERVICES.filter((s) =>
+  const matchedServices = services.filter((s) =>
     activeFloorData.serviceSlugs.includes(s.slug)
   );
 
@@ -526,7 +536,7 @@ export function TowerDirectoryClient() {
                 <span className="text-xs font-bold text-tower-900 uppercase tracking-wider block">
                   Status Ketersediaan Kamar Perawatan Kritis Terpadu:
                 </span>
-                <BedStatusWidget />
+                <BedStatusWidget initialBeds={initialBeds} />
               </div>
             )}
 

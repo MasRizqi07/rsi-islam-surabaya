@@ -1,7 +1,6 @@
 import Link from 'next/link';
-import { SERVICES } from '@/data/services';
-import { SPECIALTIES } from '@/data/specialties';
 import { HOSPITAL_FACTS } from '@/data/facts';
+import { getServices, getSpecialties } from '@/server/repositories';
 import { ClinicIndexClient } from '@/components/layanan/ClinicIndexClient';
 import {
   Building2,
@@ -17,7 +16,12 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function LayananPage() {
+export default async function LayananPage() {
+  const [services, specialties] = await Promise.all([
+    getServices(),
+    getSpecialties(),
+  ]);
+
   return (
     <div className="py-10 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
       
@@ -66,7 +70,7 @@ export default function LayananPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {SERVICES.map((svc) => (
+          {services.map((svc) => (
             <div
               key={svc.slug}
               id={svc.slug}
@@ -145,7 +149,7 @@ export default function LayananPage() {
         </div>
 
         {/* Client Interactive Component */}
-        <ClinicIndexClient specialties={SPECIALTIES} />
+        <ClinicIndexClient specialties={specialties} />
       </section>
 
     </div>

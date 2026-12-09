@@ -30,6 +30,23 @@ export default tseslint.config(
     },
   },
   {
+    files: ['src/app/**/*.{ts,tsx}', 'src/components/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/data/*', '!@/data/facts', '!@/data/types'],
+              message:
+                'Import data publik dari @/server/repositories/* (DB), bukan dari fixture @/data/*. Hanya @/data/facts dan @/data/types yang diizinkan di src/app dan src/components.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     ignores: ['node_modules/**', '.next/**', 'out/**', 'build/**', 'docs/**', 'Design/**'],
   }
 );

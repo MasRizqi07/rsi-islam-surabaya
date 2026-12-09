@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { HOSPITAL_FACTS, SERVICE_YEARS } from '@/data/facts';
-import { HISTORY_TIMELINE } from '@/data/history';
+import { getHistoryMilestones } from '@/server/repositories';
 import { TimelineDecadeClient } from '@/components/tentang/TimelineDecadeClient';
 import {
   Building2,
@@ -19,7 +19,9 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function TentangPage() {
+export default async function TentangPage() {
+  const timeline = await getHistoryMilestones();
+
   return (
     <div className="py-10 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
       
@@ -355,7 +357,7 @@ export default function TentangPage() {
         </div>
 
         {/* Client Interactive Decade Timeline */}
-        <TimelineDecadeClient timeline={HISTORY_TIMELINE} />
+        <TimelineDecadeClient timeline={timeline} />
       </section>
 
       {/* 6. CALL TO ACTION KE FITUR LAIN */}

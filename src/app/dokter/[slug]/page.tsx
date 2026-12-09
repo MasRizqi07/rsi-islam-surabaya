@@ -1,9 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { DOCTORS } from '@/data/doctors';
-import { SPECIALTIES } from '@/data/specialties';
 import { HOSPITAL_FACTS } from '@/data/facts';
-import { getDoctorBySlug } from '@/lib/data-utils';
+import { getDoctorBySlug, getDoctorSlugs, getSpecialtyById } from '@/server/repositories';
 import {
   Clock,
   ArrowLeft,
@@ -19,15 +17,14 @@ import {
   ArrowRight,
 } from 'lucide-react';
 
-export function generateStaticParams() {
-  return DOCTORS.map((d) => ({
-    slug: d.slug,
-  }));
+export async function generateStaticParams() {
+  const slugs = await getDoctorSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const doctor = getDoctorBySlug(slug);
+  const doctor = await getDoctorBySlug(slug);
   if (!doctor) return { title: 'Dokter Tidak Ditemukan' };
 
   return {
@@ -39,13 +36,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function DoctorDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const doctor = getDoctorBySlug(slug);
+  const doctor = await getDoctorBySlug(slug);
 
   if (!doctor) {
     notFound();
   }
 
-  const specialty = SPECIALTIES.find((s) => s.id === doctor.specialtyId);
+  const specialty = await getSpecialtyById(doctor.specialtyId);
   const initials = doctor.name
     .replace(/^dr\.\s*/i, '')
     .split(' ')

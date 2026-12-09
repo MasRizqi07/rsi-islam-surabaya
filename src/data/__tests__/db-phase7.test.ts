@@ -13,9 +13,9 @@ describe('Phase 7 Acceptance & DB Integrity Tests (US-1, US-2, S1, S2)', () => {
     });
   });
 
-  it('US-1 · Database memuat tepat 17 spesialisasi dokter aktif', async () => {
+  it('US-1 · Database memuat tepat 20 spesialisasi/poliklinik terverifikasi', async () => {
     const specialties = await prisma.specialty.findMany();
-    expect(specialties).toHaveLength(17);
+    expect(specialties).toHaveLength(20);
   });
 
   it('US-1 · Database memuat tepat 20 poliklinik rawat jalan terverifikasi', async () => {
@@ -29,7 +29,7 @@ describe('Phase 7 Acceptance & DB Integrity Tests (US-1, US-2, S1, S2)', () => {
   });
 
   it('US-1 · Tower memiliki 13 lantai dengan data hanya di Lt. 2, 3, 4, 7', async () => {
-    const towerFloors = await prisma.towerFloor.findMany({
+    const towerFloors = await prisma.floor.findMany({
       where: { buildingId: 'tower' },
       orderBy: { floor: 'asc' },
     });
@@ -52,7 +52,7 @@ describe('Phase 7 Acceptance & DB Integrity Tests (US-1, US-2, S1, S2)', () => {
 
   it('S2 · getSpecialtiesFromDb() membaca spesialisasi dari database', async () => {
     const specialties = await getSpecialtiesFromDb();
-    expect(specialties).toHaveLength(17);
+    expect(specialties).toHaveLength(20);
   });
 
   it('S2 · getServicesFromDb() membaca 8 layanan dari database', async () => {
