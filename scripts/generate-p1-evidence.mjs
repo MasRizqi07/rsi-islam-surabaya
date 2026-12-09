@@ -135,12 +135,12 @@ runTask('duplication.log', 'npm run check:duplication');
 
 // 5. P1.9: Prove importing a server repository from a "use client" module fails next build
 console.log('[RUNNING] P1.9 server-only client import build failure probe...');
-const clientProbeDir = join('src', 'app', '__p1_client_probe__');
+const clientProbeDir = join('src', 'app', 'p1-client-probe');
 mkdirSync(clientProbeDir, { recursive: true });
 try {
   writeFileSync(
     join(clientProbeDir, 'page.tsx'),
-    "'use client';\nimport { getDoctors } from '@/server/repositories/doctors';\nexport default function ClientProbe() {\n  void getDoctors;\n  return <div>probe</div>;\n}\n",
+    "'use client';\nimport { getDoctors } from '@/server/repositories/doctors';\nexport default function ClientProbe() {\n  return <button type=\"button\" onClick={() => void getDoctors()}>probe</button>;\n}\n",
     'utf8'
   );
   const cmd = 'npm run build (with temporary "use client" import of @/server/repositories/doctors)';
