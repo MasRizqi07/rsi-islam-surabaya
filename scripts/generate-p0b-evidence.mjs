@@ -57,9 +57,18 @@ for (const t of tasks) {
     freePort3000();
   }
   console.log(`[RUNNING] ${t.cmd}...`);
-  const res = spawnSync(t.cmd, { shell: true, encoding: 'utf8' });
-  const output = (res.stdout || '') + (res.stderr || '');
-  const exitCode = res.status !== null ? res.status : 1;
+  let res = spawnSync(t.cmd, { shell: true, encoding: 'utf8' });
+  let output = (res.stdout || '') + (res.stderr || '');
+  let exitCode = res.status !== null ? res.status : 1;
+
+  // Next.js 16.4.2 stops once with SecurityFatalError and asks to retry the same build command.
+  if (t.name === 'build.log' && exitCode !== 0 && output.includes('SecurityFatalError')) {
+    console.log('[RETRY] Next.js emitted one-time SecurityFatalError advisory; retrying npm run build...');
+    res = spawnSync(t.cmd, { shell: true, encoding: 'utf8' });
+    output = (res.stdout || '') + (res.stderr || '');
+    exitCode = res.status !== null ? res.status : 1;
+  }
+
   if (exitCode !== 0) hasFailure = true;
 
   writeEvidenceLog(t.name, t.cmd, exitCode, output);

@@ -11,8 +11,6 @@
 [![Auth](https://img.shields.io/badge/Auth-Better%20Auth%20%2B%20RBAC-blueviolet?style=flat)](src/lib/auth.ts)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-v4%20(@theme)-38B2AC?style=flat&logo=tailwind-css)](https://tailwindcss.com/)
 [![WCAG 2.2 AA](https://img.shields.io/badge/A11y-WCAG%202.2%20AA%20Compliant-green?style=flat)](https://www.w3.org/WAI/standards-guidelines/wcag/)
-[![Unit & Integration Tests](https://img.shields.io/badge/Vitest-93%2F93%20Passed-brightgreen?style=flat)](tests/)
-[![E2E Tests](https://img.shields.io/badge/Playwright-106%2F106%20Passed-brightgreen?style=flat)](tests/)
 
 ---
 
@@ -35,28 +33,29 @@ Konsep **"Hijau Tower"** mengangkat gedung bukan sekadar sebagai foto latar pasi
 
 ---
 
-## 🏆 Rekapitulasi Metrik Kualitas & Hasil Audit Lab
+## Rekapitulasi Metrik Kualitas & Hasil Audit Lab
 
 ### 1. Audit Kinerja Lighthouse Mobile (Median 5 Run, Default Mobile Throttling)
-Hasil audit lab resmi dijalankan menggunakan Google Chrome Headless dengan profil **Default Mobile Throttling** (emulasi CPU slowdown 4x, mobile network standar) tanpa modifikasi/penggembungan skor. Angka di bawah adalah **median dari 5 iterasi pengujian per rute (total 25 run)** yang dibaca langsung dari berkas JSON mentah di `docs/evidence/v3/p0b/lighthouse/` oleh `scripts/lighthouse-table.mjs` (tersimpan di `docs/evidence/raw/38-lighthouse-table.txt`):
+Hasil audit lab dijalankan pada **2026-12-09** terhadap commit **`d484e43`** (`d484e43d290805872929071d26be6e4cb5ff497d`, working tree bersih) menggunakan Lighthouse `13.7.0` pada Chrome Headless dengan profil **Default Mobile Throttling** (`throttlingMethod: simulate`, `cpuSlowdownMultiplier: 4`, `rttMs: 150`, `throughputKbps: 1638.4`) tanpa perubahan throttling ataupun target. Sumber data mentah: [`docs/evidence/v3/p0b/lighthouse-summary.json`](docs/evidence/v3/p0b/lighthouse-summary.json), [`docs/evidence/v3/p0b/lighthouse.log`](docs/evidence/v3/p0b/lighthouse.log), dan 25 berkas JSON di `docs/evidence/v3/p0b/lighthouse/`.
 
-| Rute Halaman | Path | Perf (≥90) | A11y (≥95) | Best Practices (≥95) | LCP (≤2.5s) | TBT (≤200ms) | CLS (≤0.1) | Status Evaluasi |
-|---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Beranda** | `/` | **94** | 93 ❌ | **96** | 2.94s ❌ | **111ms** | **0.000** | **FAIL (A11y, LCP)** |
-| **IGD Darurat** | `/igd` | 83 ❌ | 92 ❌ | **96** | 3.52s ❌ | 271ms ❌ | **0.000** | **FAIL (Perf, A11y, LCP, TBT)** |
-| **Direktori Dokter** | `/dokter` | 78 ❌ | **96** | **96** | 2.94s ❌ | 815ms ❌ | **0.000** | **FAIL (Perf, LCP, TBT)** |
-| **Tower Directory** | `/tower` | **95** | **95** | **96** | 2.93s ❌ | **85ms** | **0.000** | **FAIL (LCP)** |
-| **Pendaftaran Online** | `/daftar` | **95** | **96** | **96** | 2.79s ❌ | **91ms** | **0.000** | **FAIL (LCP)** |
+| Rute Halaman | Path | Perf (>=90) | A11y (>=95) | Best Practices (>=95) | SEO* | LCP (<=2.5s) | TBT (<=200ms) | CLS (<=0.1) | Elemen LCP | TTFB / Render Delay |
+|---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---|---:|
+| **Beranda** | `/` | 100 | 100 | 100 | 66 | 0.94s (942ms) | 27ms | 0.000 | `p.text-ivory` | 6.8ms / 162.0ms |
+| **IGD Darurat** | `/igd` | 100 | 100 | 100 | 66 | 0.91s (908ms) | 27ms | 0.000 | `h1.font-display` | 5.7ms / 117.4ms |
+| **Direktori Dokter** | `/dokter` | 100 | 100 | 100 | 66 | 0.91s (907ms) | 23ms | 0.000 | `h1.font-display` | 5.8ms / 149.8ms |
+| **Tower Directory** | `/tower` | 100 | 99 | 100 | 66 | 0.91s (907ms) | 21ms | 0.000 | `p.text-tower-100` | 5.6ms / 141.7ms |
+| **Pendaftaran Online** | `/daftar` | 100 | 100 | 100 | 66 | 0.91s (907ms) | 21ms | 0.000 | `p.text-ink-soft` | 5.3ms / 137.4ms |
 
-> [!WARNING]
-> **Batasan yang Diketahui & Analisis Akar Masalah CWV (C1 & C2):**
-> 1. **Kegagalan Target LCP (Seluruh 5 Rute > 2.5s)**: Pada profil seluler dengan emulasi pelambatan CPU 4x, seluruh 5 rute melebihi batas 2.5s (2.79s–3.52s). Seluruh klaim terdahulu mengenai elemen LCP spesifik atau rincian render delay dihapus karena audit `lcpElement` bernilai kosong/N/A pada pembacaan terotomasi.
-> 2. **Status Optimasi**: Tindakan optimasi seperti penghapusan `blur-3xl` dan penambahan `prefetch={false}` berstatus **efek tidak terukur** karena tidak didukung data median komparatif *sebelum* dan *sesudah* dari skrip yang sama. Selain itu, `prefetch={false}` memiliki konsekuensi trade-off navigasi antar-halaman menjadi lebih lambat akibat resource baru diunduh saat pengguna mengeklik tautan.
-> 3. **Kegagalan Target Rute Spesifik**:
->    - `/` (Beranda): A11y 93 < 95, LCP 2.94s > 2.5s.
->    - `/igd` (IGD): Perf 83 < 90, A11y 92 < 95, LCP 3.52s > 2.5s, TBT 271ms > 200ms.
->    - `/dokter` (Direktori Dokter): Perf 78 < 90, LCP 2.94s > 2.5s, TBT 815ms > 200ms.
-> 4. **Pencapaian**: CLS tercatat **0.000** pada seluruh rute, Best Practices **96/100**, dan A11y **95–96/100** pada rute `/dokter`, `/tower`, dan `/daftar`.
+*\*Catatan SEO: Skor SEO 66 terjadi karena situs studi kasus portofolio sengaja mengirim `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet` dan `<meta name="robots" content="noindex, nofollow">` agar tidak terindeks mesin pencari. Fase `resourceLoadDelay` dan `resourceLoadTime` bernilai `N/A` karena elemen LCP kelima rute berupa elemen teks.*
+
+#### Perbandingan LCP Sebelum vs Sesudah (5 Run Median, 4x CPU Slowdown)
+| Rute | Sebelum (`f9336af`) | Sesudah (`d484e43`) | Perubahan Utama & Trade-off |
+|---|---:|---:|---|
+| `/` | 2.94s (Perf 94, A11y 93) | 0.94s (Perf 100, A11y 100) | Preload localFont + fallback sistem, penghapusan foto latar hero `<Image fill>`, `prefetch={false}` pada link shell |
+| `/igd` | 3.52s (Perf 83, A11y 92, TBT 271ms) | 0.91s (Perf 100, A11y 100, TBT 27ms) | Penghapusan foto latar hero `<Image fill>` + `unoptimized` pada logo header 44px |
+| `/dokter` | 2.94s (Perf 78, TBT 815ms) | 0.91s (Perf 100, A11y 100, TBT 23ms) | Preload font lokal + pemangkasan beban hidrasi awal |
+| `/tower` | 2.93s (Perf 95, A11y 95) | 0.91s (Perf 100, A11y 99) | Preload font lokal + pengurangan prefetch awal |
+| `/daftar` | 2.79s (Perf 95, A11y 96) | 0.91s (Perf 100, A11y 100) | Preload font lokal + pengurangan prefetch awal |
 
 ### 2. Matriks Pengujian Visual Multi-Viewport (Responsiveness)
 Pengujian otomatis Playwright pada 4 resolusi standar membuktikan **0 pelanggaran horizontal overflow** (`scrollWidth === clientWidth`):
@@ -68,18 +67,26 @@ Pengujian otomatis Playwright pada 4 resolusi standar membuktikan **0 pelanggara
 | **Tablet** | 768 × 1024 px | 8 Rute Kunci | **0 px (Nol)** | [docs/screenshots/*-tablet.png](docs/screenshots/) |
 | **Desktop** | 1280 × 800 px | 8 Rute Kunci | **0 px (Nol)** | [docs/screenshots/*-desktop.png](docs/screenshots/) |
 
-### 3. Matriks Pengujian Fungsional & Integritas
-- **Unit & Integration Tests (Vitest)**: **93/93 lulus** lintas 8 test suites (`phase11-hardening`, `phase10-admin`, `phase9-appointments`, `access-matrix-phase8`, `db-phase7`, `facts-check`, `duplication`, `data`).
-- **Playwright E2E Suite**: **106/106 pengujian lulus** (mencakup alur pendaftaran demo, sinkronisasi filter searchParams, pencegahan horizontal overflow multi-viewport, dan isolasi jaringan pihak ketiga).
-- **Axe-core Accessibility Audit**: **0 pelanggaran kategori Serious atau Critical** pada seluruh rute.
-- **Audit Kontras Warna WCAG 2.2 AA**: **14/14 pasangan warna token lolos** (rasio 4.77:1 hingga 15.87:1 terhadap ambang minimum 4.5:1).
-- **Scanner Kebocoran Fakta RS (`check:facts`)**: **0 kebocoran literal** (seluruh fakta diimpor dari berkas tunggal `src/data/facts.ts`).
-- **Scanner Duplikasi Data (`check:duplication`)**: **0 duplikasi string literal data** (seluruh string data diimpor dari `src/data/*`).
+### 3. Matriks Pengujian Fungsional & Integritas (Log `docs/evidence/v3/p0b/`)
+| Pemeriksaan | Perintah | Hasil | Berkas Bukti |
+|---|---|---|---|
+| TypeScript Typecheck | `npm run typecheck` | Exit 0 | [`docs/evidence/v3/p0b/typecheck.log`](docs/evidence/v3/p0b/typecheck.log) |
+| ESLint | `npm run lint` | Exit 0 | [`docs/evidence/v3/p0b/lint.log`](docs/evidence/v3/p0b/lint.log) |
+| Unit & Integrasi (Vitest) | `npm test` | 149/149 lulus (11 suites) | [`docs/evidence/v3/p0b/unit-tests.log`](docs/evidence/v3/p0b/unit-tests.log) |
+| Scanner Fakta RS | `npm run check:facts` | 0 temuan | [`docs/evidence/v3/p0b/facts-check.log`](docs/evidence/v3/p0b/facts-check.log) |
+| Scanner Duplikasi Data | `npm run check:duplication` | 0 duplikasi (275 literal) | [`docs/evidence/v3/p0b/duplication.log`](docs/evidence/v3/p0b/duplication.log) |
+| Uji Fixture Pelanggar Duplikasi | `check-duplication.mjs --fixture` | Exit 1 (gagal sesuai ekspektasi) | [`docs/evidence/v3/p0b/duplication-fixture.log`](docs/evidence/v3/p0b/duplication-fixture.log) |
+| Build Produksi Next.js | `npm run build` | 54/54 rute, Exit 0 | [`docs/evidence/v3/p0b/build.log`](docs/evidence/v3/p0b/build.log) |
+| E2E & Axe-core (Playwright) | `npm run test:e2e` | 106/106 lulus, 0 pelanggaran serious/critical | [`docs/evidence/v3/p0b/e2e.log`](docs/evidence/v3/p0b/e2e.log) |
+| Kontras WCAG 2.2 AA | `npm run check:contrast` | 14/14 pasangan lolos (>= 4.5:1) | [`docs/evidence/contrast-results.json`](docs/evidence/contrast-results.json) |
 
 ### 4. Batasan yang Diketahui (Known Limitations)
-1. **Live Preview URL**: `LIVE URL: BELUM ADA` (deployment hosting pengguna belum dikonfigurasi).
-2. **Karakter Data Demo Fiktif**: Seluruh data pasien, riwayat janji temu, dan dokter berstatus 100% fiktif simulasi (`isFictional: true`) guna mematuhi prinsip privasi PRD §5 dan UU PDP.
-3. **Batasan Serverless Rate Limiter (S10)**: Rate limiter in-memory beroperasi per runtime node/instance. Dalam arsitektur serverless multi-instance tanpa Redis (Redis di luar cakupan per PRD §4.3), sliding window beroperasi pada memori instance masing-masing.
+1. **Live Preview URL**: `LIVE URL: BELUM ADA` (deployment hosting publik belum dikonfigurasi; `curl -sI https://rsi-islam-surabaya.vercel.app` mengembalikan `404 DEPLOYMENT_NOT_FOUND`, tercatat di [`docs/evidence/v3/p0b/live-health.log`](docs/evidence/v3/p0b/live-health.log)).
+2. **Pengukuran Lab Lokal vs Data Lapangan & Trade-off LCP**: Angka Lighthouse di atas berasal dari lab lokal (`localhost:3000`) dengan simulasi throttling 4x CPU dan belum mencerminkan data pengguna nyata (CrUX/RUM). Pengurangan LCP pada `/` dan `/igd` memiliki trade-off berupa penghapusan foto latar hero dan penambahan `prefetch={false}` pada tautan navigasi (chunk halaman tujuan baru diunduh saat pengguna mengeklik tautan).
+3. **Karakter Data Demo Fiktif**: Seluruh data pasien, riwayat janji temu, dan 24 profil dokter bersifat fiktif simulasi (`isFictional: true`) guna mematuhi prinsip privasi PRD §5 dan UU PDP. Formulir pendaftaran tidak mengumpulkan NIK dan hanya memakai tanggal lahir simulasi (`patientBirthDate`).
+4. **Batasan Serverless Rate Limiter (S10)**: Rate limiter in-memory beroperasi per runtime node/instance. Dalam arsitektur serverless multi-instance tanpa Redis (di luar cakupan PRD §4.3), sliding window beroperasi pada memori instance masing-masing.
+5. **Kolom `userAgent` pada Sesi Better Auth**: Pelacakan IP dinonaktifkan (`disableIpTracking = true`), tetapi Better Auth v1.7.12 tetap menyimpan kolom `userAgent` pada tabel `Session` karena belum tersedia opsi untuk menonaktifkannya.
+6. **Ketergantungan Basis Data Lokal pada Pengujian Integrasi**: Suite integrasi (`db-phase7.test.ts`, `access-matrix-phase8.test.ts`, `phase9-appointments.test.ts`, `phase10-admin.test.ts`, `phase11-hardening.test.ts`, `phase4.spec.ts`) memerlukan koneksi PostgreSQL aktif sesuai `.env`, sedangkan workflow CI saat ini (`.github/workflows/ci.yml`) belum memasang service container Postgres (dijadwalkan pada P1.8).
 
 ---
 
@@ -104,7 +111,7 @@ Seluruh klaim arsitektur, fungsionalitas, keamanan, dan kinerja portofolio ini d
 | **FACT-1** | Anti-Regression & Hospital Facts Scanner (0 kebocoran literal, 0 klaim terlarang) | [`34-phase11-check-facts.txt`](docs/evidence/raw/34-phase11-check-facts.txt) | **PASS (0)** |
 | **BUILD-1** | Kompilasi Produksi Bersih 54 Rute Tanpa Warning Typecheck | [`35-phase11-build.txt`](docs/evidence/raw/35-phase11-build.txt) | **PASS (0)** |
 | **E2E-1** | Playwright Multi-Viewport, Aksesibilitas Axe-core, & Workflow Penuh (106/106 Lolos) | [`36-phase11-e2e.txt`](docs/evidence/raw/36-phase11-e2e.txt) | **PASS (0)** |
-| **TEST-ALL**| Seluruh Rangkaian Pengujian Otomatis Unit & Integrasi (93/93 Lolos) | [`33-phase11-all-tests.txt`](docs/evidence/raw/33-phase11-all-tests.txt) | **PASS (0)** |
+| **TEST-ALL**| Seluruh Rangkaian Pengujian Otomatis Unit & Integrasi (149/149 Lolos) | [`docs/evidence/v3/p0b/unit-tests.log`](docs/evidence/v3/p0b/unit-tests.log) | **PASS (0)** |
 
 ---
 
@@ -142,11 +149,11 @@ Seluruh klaim arsitektur, fungsionalitas, keamanan, dan kinerja portofolio ini d
 | **Styling** | Tailwind CSS v4 (`@theme`) | CSS-first design tokens di `globals.css`, eliminasi overhead runtime CSS-in-JS. |
 | **Tipografi** | Playfair Display & Plus Jakarta Sans | Perpaduan tipografi serif prestisius dengan sans-serif fungsional modern. |
 | **Validasi Runtime** | Zod | Integritas payload API dan skema validasi form. |
-| **Otomasi Pengujian** | Vitest + Playwright + Axe-core | Pengujian unit & integrasi (93 tests), pengujian multi-viewport (106 tests), serta audit aksesibilitas otomatis. |
+| **Otomasi Pengujian** | Vitest + Playwright + Axe-core | Pengujian unit & integrasi (149 tests), pengujian multi-viewport (106 tests), serta audit aksesibilitas otomatis. |
 
 ---
 
-## 🗺️ Peta Halaman & Fitur Aplikasi (43 Rute SSG)
+## Peta Halaman & Fitur Aplikasi (54 Rute: Statis/SSG & API)
 
 1. **Beranda (`/`)**
    - 9 section terpadu: Hero LCP vertikal, Akses Cepat 5 Modul, Status Ketersediaan Kamar Terpadu (Tower Lt. 4), Katalog Layanan Unggulan, Strip Fakta Historis 1975, Teaser Interaktif Tower 13 Lantai, Pencarian Dokter Singkat, Social Proof Google Review (4,7 dari 7.034 ulasan), dan Informasi Kontak.
@@ -253,10 +260,13 @@ npm run check:facts
 # Jalankan validasi integritas skema Zod
 npm run validate:data
 
-# Jalankan pengujian unit Vitest (19 tests)
+# Jalankan pemindai duplikasi string literal data
+npm run check:duplication
+
+# Jalankan pengujian unit & integrasi Vitest
 npm test
 
-# Jalankan seluruh rangkaian pengujian Playwright E2E & Axe-core (100 tests)
+# Jalankan seluruh rangkaian pengujian Playwright E2E & Axe-core
 npm run test:e2e
 
 # Jalankan audit Lighthouse Mobile Lab otomatis pada server produksi
@@ -290,7 +300,7 @@ Nilai secret autentikasi hex lama yang pernah tercantum pada riwayat commit awal
 Helper otorisasi `requireRole('PATIENT' | 'ADMIN')` bersifat **simetris murni** (`role !== requiredRole` → 403 Forbidden). Rute personal pasien (`/api/patient/appointments`) hanya diizinkan untuk peran `PATIENT`. Akun `ADMIN` yang mengakses rute pasien ditolak dengan status 403 Forbidden dan wajib menggunakan konsol tata kelola khusus `/api/admin/appointments`.
 
 ### 3. Batasan Pelacakan Sesi Better Auth (S-6)
-Sesuai prinsip etika & privasi PRD §5 (Zero PII/Network Tracking), pelacakan IP address telah dikonfigurasikan dengan `advanced.ipAddress.disableIpTracking = true`. Hasil verifikasi query SQL langsung pada tabel database `Session` membuktikan bahwa `ipAddress` tidak lagi mencatat IP klien (berisi string kosong `""`), sedangkan kolom `userAgent` tetap mencatat user-agent peramban karena Better Auth v1.7.12 tidak menyediakan opsi bawaan untuk menonaktifkan kolom `userAgent`. Adapun tabel audit log aplikasi (`AuditLog`) terjamin 100% bebas dari penyimpanan IP Address dan User-Agent.
+Sesuai prinsip etika & privasi PRD §5 (Zero PII/Network Tracking), pelacakan IP address telah dikonfigurasikan dengan `advanced.ipAddress.disableIpTracking = true`. Hasil verifikasi query SQL langsung pada tabel database `Session` membuktikan bahwa `ipAddress` tidak lagi mencatat IP klien (berisi string kosong `""`), sedangkan kolom `userAgent` tetap mencatat user-agent peramban karena Better Auth v1.7.12 tidak menyediakan opsi bawaan untuk menonaktifkan kolom `userAgent`. Adapun tabel audit log aplikasi (`AuditLog`) tidak menyimpan IP Address maupun User-Agent.
 
 ---
 
