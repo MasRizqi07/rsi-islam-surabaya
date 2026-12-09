@@ -152,3 +152,9 @@ export const SPECIALTIES: Specialty[] = [
     iconName: 'Gem',
   },
 ];
+
+const QUICK_SPECIALTY_IDS = ['penyakit-dalam', 'anak', 'jantung', 'obgyn', 'mata'] as const;
+
+export const QUICK_SPECIALTIES: Specialty[] = QUICK_SPECIALTY_IDS
+  .map((id) => SPECIALTIES.find((s) => s.id === id))
+  .filter((s): s is Specialty => Boolean(s));

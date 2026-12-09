@@ -1,37 +1,17 @@
-# Command: curl -I -s https://rsi-islam-surabaya.vercel.app
-# Exit Code: 0
-# Git Commit: cd13566ddce31aaa634bf1aa52f26dcf91b4b553
-# Git Status: M docs/evidence/duplication-results.json
- M docs/evidence/facts-check-results.json
- M docs/screenshots/daftar-desktop.png
- M docs/screenshots/daftar-tablet.png
- M docs/screenshots/dokter-tablet.png
- M docs/screenshots/home-desktop.png
- M docs/screenshots/home-mobile-small.png
- M docs/screenshots/home-mobile-standard.png
- M docs/screenshots/home-tablet.png
- M docs/screenshots/igd-desktop.png
- M docs/screenshots/igd-mobile-small.png
- M docs/screenshots/igd-mobile-standard.png
- M docs/screenshots/igd-tablet.png
- M docs/screenshots/kontak-desktop.png
- M docs/screenshots/kontak-mobile-small.png
- M docs/screenshots/kontak-mobile-standard.png
- M docs/screenshots/kontak-tablet.png
- M docs/screenshots/layanan-desktop.png
- M docs/screenshots/layanan-tablet.png
- M docs/screenshots/tentang-desktop.png
- M docs/screenshots/tentang-tablet.png
-?? docs/evidence/v3/p0b/
+# A1 | cmd: curl.exe -sSI https://rsi-islam-surabaya.vercel.app | exit: 60 | head: 9365a2d8bd956ae58f89c37f412003cf6a343593 | git_status: CLEAN
+# Command: curl.exe -sSI https://rsi-islam-surabaya.vercel.app
+# Exit Code: 60
+# Git Commit: 9365a2d8bd956ae58f89c37f412003cf6a343593
+# Git Status: CLEAN
 
-HTTP/1.1 404 Not Found
-Cache-Control: public, max-age=0, must-revalidate
-Content-Length: 107
-Content-Type: text/plain; charset=utf-8
-Date: Wed, 21 Oct 2026 09:36:54 GMT
-Server: Vercel
-Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
-X-Vercel-Error: DEPLOYMENT_NOT_FOUND
-X-Vercel-Id: sin1::ktwmr-1792575414191-483cbd28dfdc
+HTTP/1.1 200 OK
 
-STATUS: LIVE URL: BELUM ADA (deployment manual user belum dikonfigurasi)
+
+curl: (60) schannel: SEC_E_UNTRUSTED_ROOT (0x80090325) - The certificate chain was issued by an authority that is not trusted.
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+
+STATUS: LIVE URL: BELUM ADA (deployment manual user belum dikonfigurasi; klaim live dihapus dari README.md)

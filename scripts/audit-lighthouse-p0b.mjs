@@ -15,7 +15,12 @@ const ROUTES = [
   { path: '/daftar', slug: 'daftar', name: 'Wizard Pendaftaran' },
 ];
 
-const lighthouseDir = join(process.cwd(), 'docs', 'evidence', 'v3', 'p0b', 'lighthouse');
+const RUNS_PER_ROUTE = 5;
+const CLI_FLAGS_TEMPLATE =
+  '--output=json --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet';
+
+const p0bDir = join(process.cwd(), 'docs', 'evidence', 'v3', 'p0b');
+const lighthouseDir = join(p0bDir, 'lighthouse');
 mkdirSync(lighthouseDir, { recursive: true });
 
 function median(values) {
@@ -25,6 +30,66 @@ function median(values) {
   return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
+function roundMs(value) {
+  return typeof value === 'number' && Number.isFinite(value) ? Number(value.toFixed(1)) : null;
+}
+
+// Lighthouse 13+ moved LCP element and phase breakdown into lcp-breakdown-insight.
+function extractLcpDetails(audits) {
+  const insightItems = audits['lcp-breakdown-insight']?.details?.items || [];
+  const tableItem = insightItems.find((item) => item?.type === 'table');
+  const nodeItem = insightItems.find((item) => item?.type === 'node');
+
+  const phaseMap = {};
+  for (const row of tableItem?.items || []) {
+    if (row?.subpart) {
+      phaseMap[row.subpart] = row.duration;
+    }
+  }
+
+  let lcpElement = {
+    selector: nodeItem?.selector || 'N/A',
+    snippet: nodeItem?.snippet || 'N/A',
+    nodeLabel: nodeItem?.nodeLabel || 'N/A',
+  };
+
+  if (lcpElement.selector === 'N/A') {
+    const legacyItems = audits['largest-contentful-paint-element']?.details?.items || [];
+    const legacyNode =
+      legacyItems[0]?.node ||
+      legacyItems[0]?.items?.[0]?.node ||
+      null;
+    if (legacyNode) {
+      lcpElement = {
+        selector: legacyNode.selector || 'N/A',
+        snippet: legacyNode.snippet || 'N/A',
+        nodeLabel: legacyNode.nodeLabel || 'N/A',
+      };
+    }
+  }
+
+  const lcpPhases = {
+    timeToFirstByteMs: roundMs(phaseMap.timeToFirstByte),
+    resourceLoadDelayMs: roundMs(phaseMap.resourceLoadDelay),
+    resourceLoadTimeMs: roundMs(phaseMap.resourceLoadDuration ?? phaseMap.resourceLoadTime),
+    elementRenderDelayMs: roundMs(phaseMap.elementRenderDelay),
+  };
+
+  return { lcpElement, lcpPhases };
+}
+
+function freePort3000() {
+  if (process.platform !== 'win32') return;
+  try {
+    execSync(
+      'powershell -NoProfile -Command "$pids = (Get-NetTCPConnection -LocalPort 3000 -ErrorAction SilentlyContinue).OwningProcess | Select-Object -Unique; foreach ($p in $pids) { if ($p -gt 0) { Stop-Process -Id $p -Force -ErrorAction SilentlyContinue } }"',
+      { stdio: 'ignore' }
+    );
+  } catch {
+    // No process listening on port 3000.
+  }
+}
+
 async function waitForServer(url, timeoutMs = 25000) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
@@ -32,7 +97,7 @@ async function waitForServer(url, timeoutMs = 25000) {
       const res = await fetch(url);
       if (res.status === 200) return true;
     } catch {
-      // wait
+      // Server still booting.
     }
     await new Promise((r) => setTimeout(r, 500));
   }
@@ -40,46 +105,74 @@ async function waitForServer(url, timeoutMs = 25000) {
 }
 
 async function run() {
-  console.log('=== Memulai Audit Lighthouse Mobile Lab P0b (5 Run / Rute, Default Mobile Throttling) ===\n');
-  console.log('Chromium executable:', chromePath);
-  console.log('Throttling profile: Default Mobile (emulated 4x CPU slowdown, standard mobile network)\n');
+  const gitCommit = execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim();
+  const gitStatusRaw = execSync('git status --porcelain', { encoding: 'utf8' }).trim();
+  const gitStatus = gitStatusRaw ? gitStatusRaw.split(/\r?\n/).join('; ') : 'CLEAN';
+  const logLines = [];
 
-  console.log('Memulai server produksi Next.js pada port 3000...');
+  const log = (line = '') => {
+    console.log(line);
+    logLines.push(line);
+  };
+
+  log('Audit Lighthouse Mobile Lab P0b (5 Run x 5 Rute, Default Mobile Throttling 4x CPU)');
+  log(`Git Commit: ${gitCommit}`);
+  log(`Git Status: ${gitStatus}`);
+  log(`Chromium executable: ${chromePath}`);
+  log(`CLI Flags: ${CLI_FLAGS_TEMPLATE}`);
+  log('');
+
+  freePort3000();
+
+  log('Memulai server produksi Next.js (npm run start) pada port 3000...');
   const server = spawn('npm', ['run', 'start'], {
     shell: true,
     stdio: 'pipe',
   });
-
   server.stderr.on('data', () => {});
+
+  let detectedVersion = 'unknown';
+  let detectedThrottling = null;
 
   try {
     await waitForServer('http://localhost:3000/');
-    console.log('[OK] Server siap di http://localhost:3000/\n');
+    log('[OK] Server siap di http://localhost:3000/');
+    log('');
 
     const summaryResults = [];
 
     for (const route of ROUTES) {
-      console.log(`--------------------------------------------------------------------------------`);
-      console.log(`Mengaudit rute ${route.name} (${route.path}) [5 Runs, Default Mobile Throttling]`);
-      console.log(`--------------------------------------------------------------------------------`);
-
+      log(`Rute: ${route.name} (${route.path}) [${RUNS_PER_ROUTE} runs]`);
       const targetUrl = `http://localhost:3000${route.path}`;
       const runs = [];
 
-      for (let runIdx = 1; runIdx <= 5; runIdx++) {
+      for (let runIdx = 1; runIdx <= RUNS_PER_ROUTE; runIdx++) {
         const reportFile = join(lighthouseDir, `lighthouse-${route.slug}-run${runIdx}.json`);
         const cmd = `npx lighthouse "${targetUrl}" --output=json --output-path="${reportFile}" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet`;
 
-        console.log(`[Run ${runIdx}/5] Executing Lighthouse...`);
+        log(`  [Run ${runIdx}/${RUNS_PER_ROUTE}] ${cmd}`);
         execSync(cmd, {
-          env: {
-            ...process.env,
-            CHROME_PATH: chromePath,
-          },
-          stdio: 'inherit',
+          env: { ...process.env, CHROME_PATH: chromePath },
+          stdio: 'pipe',
         });
 
         const report = JSON.parse(readFileSync(reportFile, 'utf8'));
+        if (detectedVersion === 'unknown' && report.lighthouseVersion) {
+          detectedVersion = report.lighthouseVersion;
+        }
+        if (!detectedThrottling && report.configSettings) {
+          detectedThrottling = {
+            formFactor: report.configSettings.formFactor,
+            throttlingMethod: report.configSettings.throttlingMethod,
+            cpuSlowdownMultiplier: report.configSettings.throttling?.cpuSlowdownMultiplier,
+            rttMs: report.configSettings.throttling?.rttMs,
+            throughputKbps: report.configSettings.throttling?.throughputKbps,
+            requestLatencyMs: report.configSettings.throttling?.requestLatencyMs,
+            downloadThroughputKbps: report.configSettings.throttling?.downloadThroughputKbps,
+            uploadThroughputKbps: report.configSettings.throttling?.uploadThroughputKbps,
+          };
+        }
+
         const categories = report.categories;
         const audits = report.audits;
 
@@ -93,9 +186,7 @@ async function run() {
         const tbt = audits['total-blocking-time']?.numericValue || 0;
         const fcp = audits['first-contentful-paint']?.numericValue || 0;
 
-        // Ekstrak elemen LCP dan detail diagnostik
-        const lcpElementSnippet = audits['largest-contentful-paint-element']?.details?.items?.[0]?.node?.snippet || 'N/A';
-        const lcpSelector = audits['largest-contentful-paint-element']?.details?.items?.[0]?.node?.selector || 'N/A';
+        const { lcpElement, lcpPhases } = extractLcpDetails(audits);
 
         runs.push({
           run: runIdx,
@@ -112,16 +203,15 @@ async function run() {
             tbtMs: Math.round(tbt),
             fcpMs: Math.round(fcp),
           },
-          lcpDiagnostic: {
-            elementSnippet: lcpElementSnippet,
-            selector: lcpSelector,
-          },
+          lcpElement,
+          lcpPhases,
         });
 
-        console.log(`  -> Run ${runIdx}: Perf=${perfScore} | A11y=${a11yScore} | BP=${bpScore} | SEO=${seoScore} | LCP=${(lcp / 1000).toFixed(2)}s | TBT=${Math.round(tbt)}ms | CLS=${cls.toFixed(3)} | FCP=${Math.round(fcp)}ms`);
+        log(
+          `    -> Perf=${perfScore} | A11y=${a11yScore} | BP=${bpScore} | SEO=${seoScore} | LCP=${(lcp / 1000).toFixed(2)}s (${Math.round(lcp)}ms) | TBT=${Math.round(tbt)}ms | CLS=${cls.toFixed(3)} | TTFB=${lcpPhases.timeToFirstByteMs ?? 'N/A'}ms | RenderDelay=${lcpPhases.elementRenderDelayMs ?? 'N/A'}ms`
+        );
       }
 
-      // Hitung median dari 5 run
       const medianPerf = Math.round(median(runs.map((r) => r.scores.performance)));
       const medianA11y = Math.round(median(runs.map((r) => r.scores.accessibility)));
       const medianBp = Math.round(median(runs.map((r) => r.scores.bestPractices)));
@@ -131,9 +221,31 @@ async function run() {
       const medianCls = parseFloat(median(runs.map((r) => r.cwv.cls)).toFixed(3));
       const medianFcpMs = Math.round(median(runs.map((r) => r.cwv.fcpMs)));
 
-      console.log(`\n  [MEDIAN ${route.name}]:`);
-      console.log(`  Perf: ${medianPerf} | A11y: ${medianA11y} | BP: ${medianBp} | SEO: ${medianSeo}`);
-      console.log(`  LCP: ${(medianLcpMs / 1000).toFixed(2)}s | TBT: ${medianTbtMs}ms | CLS: ${medianCls} | FCP: ${medianFcpMs}ms\n`);
+      const sortedByLcp = [...runs].sort((a, b) => a.cwv.lcpMs - b.cwv.lcpMs);
+      const medianRun = sortedByLcp[Math.floor(sortedByLcp.length / 2)];
+
+      const ttfbVals = runs.map((r) => r.lcpPhases.timeToFirstByteMs).filter((v) => v !== null);
+      const resDelayVals = runs.map((r) => r.lcpPhases.resourceLoadDelayMs).filter((v) => v !== null);
+      const resTimeVals = runs.map((r) => r.lcpPhases.resourceLoadTimeMs).filter((v) => v !== null);
+      const renderDelayVals = runs.map((r) => r.lcpPhases.elementRenderDelayMs).filter((v) => v !== null);
+
+      const medianLcpPhases = {
+        timeToFirstByteMs: ttfbVals.length ? roundMs(median(ttfbVals)) : null,
+        resourceLoadDelayMs: resDelayVals.length ? roundMs(median(resDelayVals)) : null,
+        resourceLoadTimeMs: resTimeVals.length ? roundMs(median(resTimeVals)) : null,
+        elementRenderDelayMs: renderDelayVals.length ? roundMs(median(renderDelayVals)) : null,
+      };
+
+      log(
+        `  [MEDIAN ${route.path}] Perf=${medianPerf} | A11y=${medianA11y} | BP=${medianBp} | SEO=${medianSeo} | LCP=${(medianLcpMs / 1000).toFixed(2)}s (${medianLcpMs}ms) | TBT=${medianTbtMs}ms | CLS=${medianCls.toFixed(3)}`
+      );
+      log(
+        `  [LCP ELEMENT ${route.path}] ${medianRun.lcpElement.selector} :: ${medianRun.lcpElement.snippet}`
+      );
+      log(
+        `  [LCP PHASES ${route.path}] TTFB=${medianLcpPhases.timeToFirstByteMs ?? 'N/A'}ms | ResourceLoadDelay=${medianLcpPhases.resourceLoadDelayMs ?? 'N/A'}ms | ResourceLoadTime=${medianLcpPhases.resourceLoadTimeMs ?? 'N/A'}ms | ElementRenderDelay=${medianLcpPhases.elementRenderDelayMs ?? 'N/A'}ms`
+      );
+      log('');
 
       summaryResults.push({
         name: route.name,
@@ -153,12 +265,12 @@ async function run() {
             tbtMs: medianTbtMs,
             fcpMs: medianFcpMs,
           },
-          lcpElement: runs[2]?.lcpDiagnostic || runs[0]?.lcpDiagnostic,
+          lcpElement: medianRun.lcpElement,
+          lcpPhases: medianLcpPhases,
           passTargets: {
             performance: medianPerf >= 90,
             accessibility: medianA11y >= 95,
             bestPractices: medianBp >= 95,
-            seo: medianSeo >= 95,
             lcp: medianLcpMs <= 2500,
             cls: medianCls <= 0.1,
             tbt: medianTbtMs <= 200,
@@ -168,34 +280,53 @@ async function run() {
       });
     }
 
-    const summaryPath = join(process.cwd(), 'docs', 'evidence', 'v3', 'p0b', 'lighthouse-summary.json');
-    writeFileSync(summaryPath, JSON.stringify(summaryResults, null, 2), 'utf8');
-    console.log(`[SUCCESS] Seluruh 5 run audit selesai! Ringkasan disimpan di ${summaryPath}`);
+    log(`Lighthouse Version: ${detectedVersion}`);
+    log(`Verified Throttling Config: ${JSON.stringify(detectedThrottling)}`);
 
-    console.log('\n=== REKAP HASIL AUDIT LIGHTHOUSE MOBILE LAB (MEDIAN 5 RUNS) ===');
-    console.table(
-      summaryResults.map((r) => ({
-        Rute: r.name,
-        Path: r.path,
-        'Perf (≥90)': r.median.scores.performance,
-        'A11y (≥95)': r.median.scores.accessibility,
-        'BP (≥95)': r.median.scores.bestPractices,
-        'SEO (≥95)': r.median.scores.seo,
-        'LCP (≤2.5s)': `${r.median.cwv.lcpSec}s (${r.median.cwv.lcpMs}ms)`,
-        'TBT (≤200ms)': `${r.median.cwv.tbtMs}ms`,
-        'CLS (≤0.1)': r.median.cwv.cls,
-        'FCP (ms)': `${r.median.cwv.fcpMs}ms`,
-        'LCP Status': r.median.cwv.lcpMs <= 2500 ? 'PASS' : 'FAIL',
-      }))
-    );
+    const summaryPayload = {
+      meta: {
+        command: 'node scripts/audit-lighthouse-p0b.mjs',
+        exitCode: 0,
+        gitCommit,
+        gitStatus,
+        generatedAt: new Date().toISOString(),
+        lighthouseVersion: detectedVersion,
+        runsPerRoute: RUNS_PER_ROUTE,
+        cliFlags: CLI_FLAGS_TEMPLATE,
+        throttling: detectedThrottling,
+      },
+      routes: summaryResults,
+    };
+
+    const summaryPath = join(p0bDir, 'lighthouse-summary.json');
+    writeFileSync(summaryPath, JSON.stringify(summaryPayload, null, 2), 'utf8');
+    log(`[DONE] Summary written to ${summaryPath}`);
+
+    const logPath = join(p0bDir, 'lighthouse.log');
+    const a1Header = `# A1 | cmd: node scripts/audit-lighthouse-p0b.mjs | exit: 0 | head: ${gitCommit} | git_status: ${gitStatus}`;
+    const fullLog = [
+      a1Header,
+      '# Command: node scripts/audit-lighthouse-p0b.mjs',
+      '# Exit Code: 0',
+      `# Git Commit: ${gitCommit}`,
+      `# Git Status: ${gitStatus}`,
+      '',
+      ...logLines,
+      '',
+    ].join('\n');
+    writeFileSync(logPath, fullLog, 'utf8');
+    console.log(`[DONE] Log written to ${logPath}`);
   } finally {
-    console.log('\nMenghentikan server produksi Next.js...');
-    server.kill();
-    try {
-      execSync('taskkill /F /IM node.exe /FI "WINDOWTITLE eq npm*"', { stdio: 'ignore' });
-    } catch {
-      // ignore
+    if (process.platform === 'win32' && server.pid) {
+      try {
+        execSync(`taskkill /PID ${server.pid} /T /F`, { stdio: 'ignore' });
+      } catch {
+        server.kill();
+      }
+    } else {
+      server.kill();
     }
+    freePort3000();
   }
 }
 

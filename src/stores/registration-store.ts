@@ -3,6 +3,38 @@ import { Penjamin } from '@/data/types';
 import { SPECIALTIES } from '@/data/specialties';
 import { DOCTORS } from '@/data/doctors';
 
+export function validatePatientBirthDate(value: string): string | null {
+  if (!value) {
+    return 'Tanggal lahir pasien wajib diisi';
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return 'Format tanggal lahir tidak valid';
+  }
+  const [year, month, day] = value.split('-').map(Number);
+  const bDate = new Date(year, month - 1, day);
+  if (
+    isNaN(bDate.getTime()) ||
+    bDate.getFullYear() !== year ||
+    bDate.getMonth() !== month - 1 ||
+    bDate.getDate() !== day
+  ) {
+    return 'Format tanggal lahir tidak valid';
+  }
+  const today = new Date();
+  today.setHours(23, 59, 59, 999);
+  const minDate = new Date();
+  minDate.setFullYear(minDate.getFullYear() - 120);
+  minDate.setHours(0, 0, 0, 0);
+
+  if (bDate > today) {
+    return 'Tanggal lahir tidak boleh di masa depan';
+  }
+  if (bDate < minDate) {
+    return 'Umur pasien tidak boleh melebihi 120 tahun';
+  }
+  return null;
+}
+
 export interface QueueTicket {
   ticketCode: string;
   createdAt: string;
@@ -121,15 +153,7 @@ export const useRegistrationStore = create<RegistrationState>((set, get) => ({
       return false;
     }
 
-    // Validasi patientBirthDate: tanggal valid, tidak di masa depan, umur <= 120 tahun
-    if (!state.patientBirthDate || !/^\d{4}-\d{2}-\d{2}$/.test(state.patientBirthDate)) {
-      return false;
-    }
-    const bDate = new Date(state.patientBirthDate);
-    const today = new Date();
-    const minDate = new Date();
-    minDate.setFullYear(today.getFullYear() - 120);
-    if (isNaN(bDate.getTime()) || bDate > today || bDate < minDate) {
+    if (validatePatientBirthDate(state.patientBirthDate) !== null) {
       return false;
     }
 

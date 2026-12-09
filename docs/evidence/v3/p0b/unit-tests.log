@@ -1,39 +1,20 @@
+# A1 | cmd: npm test | exit: 0 | head: 9365a2d8bd956ae58f89c37f412003cf6a343593 | git_status: CLEAN
 # Command: npm test
 # Exit Code: 0
-# Git Commit: cd13566ddce31aaa634bf1aa52f26dcf91b4b553
-# Git Status: M docs/evidence/duplication-results.json
- M docs/evidence/facts-check-results.json
- M docs/screenshots/daftar-desktop.png
- M docs/screenshots/daftar-tablet.png
- M docs/screenshots/dokter-tablet.png
- M docs/screenshots/home-desktop.png
- M docs/screenshots/home-mobile-small.png
- M docs/screenshots/home-mobile-standard.png
- M docs/screenshots/home-tablet.png
- M docs/screenshots/igd-desktop.png
- M docs/screenshots/igd-mobile-small.png
- M docs/screenshots/igd-mobile-standard.png
- M docs/screenshots/igd-tablet.png
- M docs/screenshots/kontak-desktop.png
- M docs/screenshots/kontak-mobile-small.png
- M docs/screenshots/kontak-mobile-standard.png
- M docs/screenshots/kontak-tablet.png
- M docs/screenshots/layanan-desktop.png
- M docs/screenshots/layanan-tablet.png
- M docs/screenshots/tentang-desktop.png
- M docs/screenshots/tentang-tablet.png
-?? docs/evidence/v3/p0b/
+# Git Commit: 9365a2d8bd956ae58f89c37f412003cf6a343593
+# Git Status: CLEAN
 
 > rsi-islam-sby@2.0.0 test
 > vitest run
 
 
-[1m[30m[46m RUN [49m[39m[22m [36mv5.0.5 [39m[90mD:/MY CODE/ANTIGRAVITY/01-production/rsi-islam-sby[39m
+ RUN  v5.0.5 D:/MY CODE/ANTIGRAVITY/01-production/rsi-islam-sby
 
- [32m✓[39m src/data/__tests__/data.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 15[2mms[22m[39m
- [32m✓[39m src/data/__tests__/duplication.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 142[2mms[22m[39m
 
-[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
-[2m      Tests [22m [1m[32m21 passed[39m[22m[90m (21)[39m
-[2m   Start at [22m 16:35:30
-[2m   Duration [22m 337ms[2m (tests 72%, import 14%, transform 10%, worker 4%)[22m
+ Test Files  11 passed (11)
+      Tests  149 passed (149)
+   Start at  11:41:39
+   Duration  5.24s (tests 53%, import 45%, transform 2%, worker 1%)
+
+    Isolate  11 workers spawned · ~86ms startup each (spawn + environment, per file)
+             at least ~859ms faster with isolate: false — reuses workers across files instead of one per file

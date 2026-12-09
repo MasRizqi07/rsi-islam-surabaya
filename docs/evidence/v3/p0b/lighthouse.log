@@ -1,0 +1,93 @@
+# A1 | cmd: node scripts/audit-lighthouse-p0b.mjs | exit: 0 | head: d484e43d290805872929071d26be6e4cb5ff497d | git_status: CLEAN
+# Command: node scripts/audit-lighthouse-p0b.mjs
+# Exit Code: 0
+# Git Commit: d484e43d290805872929071d26be6e4cb5ff497d
+# Git Status: CLEAN
+
+Audit Lighthouse Mobile Lab P0b (5 Run x 5 Rute, Default Mobile Throttling 4x CPU)
+Git Commit: d484e43d290805872929071d26be6e4cb5ff497d
+Git Status: CLEAN
+Chromium executable: C:\Users\rrgtet47\AppData\Local\ms-playwright\chromium-1248\chrome-win64\chrome.exe
+CLI Flags: --output=json --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+
+Memulai server produksi Next.js (npm run start) pada port 3000...
+[OK] Server siap di http://localhost:3000/
+
+Rute: Beranda (/) [5 runs]
+  [Run 1/5] npx lighthouse "http://localhost:3000/" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-home-run1.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.95s (950ms) | TBT=37ms | CLS=0.000 | TTFB=6.4ms | RenderDelay=217ms
+  [Run 2/5] npx lighthouse "http://localhost:3000/" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-home-run2.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.94s (942ms) | TBT=28ms | CLS=0.000 | TTFB=7.1ms | RenderDelay=162ms
+  [Run 3/5] npx lighthouse "http://localhost:3000/" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-home-run3.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.97s (968ms) | TBT=23ms | CLS=0.000 | TTFB=8ms | RenderDelay=167.6ms
+  [Run 4/5] npx lighthouse "http://localhost:3000/" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-home-run4.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.94s (936ms) | TBT=27ms | CLS=0.000 | TTFB=6.8ms | RenderDelay=145.9ms
+  [Run 5/5] npx lighthouse "http://localhost:3000/" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-home-run5.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (908ms) | TBT=23ms | CLS=0.000 | TTFB=6.3ms | RenderDelay=124.3ms
+  [MEDIAN /] Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.94s (942ms) | TBT=27ms | CLS=0.000
+  [LCP ELEMENT /] div.max-w-7xl > div.grid > div.lg:col-span-7 > p.text-ivory :: <p class="text-ivory text-base sm:text-lg leading-relaxed max-w-xl">
+  [LCP PHASES /] TTFB=6.8ms | ResourceLoadDelay=N/Ams | ResourceLoadTime=N/Ams | ElementRenderDelay=162ms
+
+Rute: IGD Darurat (/igd) [5 runs]
+  [Run 1/5] npx lighthouse "http://localhost:3000/igd" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-igd-run1.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (908ms) | TBT=27ms | CLS=0.000 | TTFB=5.7ms | RenderDelay=146.1ms
+  [Run 2/5] npx lighthouse "http://localhost:3000/igd" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-igd-run2.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (906ms) | TBT=26ms | CLS=0.000 | TTFB=5ms | RenderDelay=107ms
+  [Run 3/5] npx lighthouse "http://localhost:3000/igd" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-igd-run3.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (908ms) | TBT=25ms | CLS=0.000 | TTFB=5.1ms | RenderDelay=98.8ms
+  [Run 4/5] npx lighthouse "http://localhost:3000/igd" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-igd-run4.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (907ms) | TBT=30ms | CLS=0.000 | TTFB=5.7ms | RenderDelay=117.4ms
+  [Run 5/5] npx lighthouse "http://localhost:3000/igd" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-igd-run5.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (909ms) | TBT=32ms | CLS=0.000 | TTFB=6.4ms | RenderDelay=144.2ms
+  [MEDIAN /igd] Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (908ms) | TBT=27ms | CLS=0.000
+  [LCP ELEMENT /igd] section#hero-igd > div.relative > div.space-y-1.5 > h1.font-display :: <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-5xl text-ivory le…">
+  [LCP PHASES /igd] TTFB=5.7ms | ResourceLoadDelay=N/Ams | ResourceLoadTime=N/Ams | ElementRenderDelay=117.4ms
+
+Rute: Direktori Dokter (/dokter) [5 runs]
+  [Run 1/5] npx lighthouse "http://localhost:3000/dokter" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-dokter-run1.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (907ms) | TBT=23ms | CLS=0.000 | TTFB=5.5ms | RenderDelay=151ms
+  [Run 2/5] npx lighthouse "http://localhost:3000/dokter" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-dokter-run2.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=98 | A11y=100 | BP=100 | SEO=66 | LCP=1.07s (1072ms) | TBT=155ms | CLS=0.000 | TTFB=7.1ms | RenderDelay=402ms
+  [Run 3/5] npx lighthouse "http://localhost:3000/dokter" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-dokter-run3.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.92s (915ms) | TBT=23ms | CLS=0.000 | TTFB=8.5ms | RenderDelay=148.6ms
+  [Run 4/5] npx lighthouse "http://localhost:3000/dokter" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-dokter-run4.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (907ms) | TBT=25ms | CLS=0.000 | TTFB=5.8ms | RenderDelay=149.8ms
+  [Run 5/5] npx lighthouse "http://localhost:3000/dokter" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-dokter-run5.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (907ms) | TBT=22ms | CLS=0.000 | TTFB=5.5ms | RenderDelay=145.5ms
+  [MEDIAN /dokter] Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (907ms) | TBT=23ms | CLS=0.000
+  [LCP ELEMENT /dokter] div.py-10 > div.flex > div.space-y-3 > h1.font-display :: <h1 class="font-display font-bold text-3xl sm:text-4xl text-tower-900 tracking-tight">
+  [LCP PHASES /dokter] TTFB=5.8ms | ResourceLoadDelay=N/Ams | ResourceLoadTime=N/Ams | ElementRenderDelay=149.8ms
+
+Rute: Tower Directory (/tower) [5 runs]
+  [Run 1/5] npx lighthouse "http://localhost:3000/tower" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-tower-run1.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=99 | BP=100 | SEO=66 | LCP=0.91s (906ms) | TBT=21ms | CLS=0.000 | TTFB=5.6ms | RenderDelay=119ms
+  [Run 2/5] npx lighthouse "http://localhost:3000/tower" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-tower-run2.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=99 | BP=100 | SEO=66 | LCP=0.91s (908ms) | TBT=21ms | CLS=0.000 | TTFB=5.2ms | RenderDelay=151.8ms
+  [Run 3/5] npx lighthouse "http://localhost:3000/tower" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-tower-run3.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=99 | BP=100 | SEO=66 | LCP=0.91s (908ms) | TBT=21ms | CLS=0.000 | TTFB=7ms | RenderDelay=141.7ms
+  [Run 4/5] npx lighthouse "http://localhost:3000/tower" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-tower-run4.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=99 | BP=100 | SEO=66 | LCP=0.91s (907ms) | TBT=21ms | CLS=0.000 | TTFB=4.8ms | RenderDelay=119.5ms
+  [Run 5/5] npx lighthouse "http://localhost:3000/tower" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-tower-run5.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=99 | BP=100 | SEO=66 | LCP=0.91s (907ms) | TBT=21ms | CLS=0.000 | TTFB=5.7ms | RenderDelay=143.6ms
+  [MEDIAN /tower] Perf=100 | A11y=99 | BP=100 | SEO=66 | LCP=0.91s (907ms) | TBT=21ms | CLS=0.000
+  [LCP ELEMENT /tower] div.bg-gradient-to-r > div.relative > div.md:col-span-8 > p.text-tower-100 :: <p class="text-tower-100 text-sm sm:text-base max-w-2xl leading-relaxed">
+  [LCP PHASES /tower] TTFB=5.6ms | ResourceLoadDelay=N/Ams | ResourceLoadTime=N/Ams | ElementRenderDelay=141.7ms
+
+Rute: Wizard Pendaftaran (/daftar) [5 runs]
+  [Run 1/5] npx lighthouse "http://localhost:3000/daftar" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-daftar-run1.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (906ms) | TBT=21ms | CLS=0.000 | TTFB=5.2ms | RenderDelay=137.4ms
+  [Run 2/5] npx lighthouse "http://localhost:3000/daftar" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-daftar-run2.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (907ms) | TBT=20ms | CLS=0.000 | TTFB=4.5ms | RenderDelay=145.2ms
+  [Run 3/5] npx lighthouse "http://localhost:3000/daftar" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-daftar-run3.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (907ms) | TBT=15ms | CLS=0.000 | TTFB=5.7ms | RenderDelay=142.5ms
+  [Run 4/5] npx lighthouse "http://localhost:3000/daftar" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-daftar-run4.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (907ms) | TBT=24ms | CLS=0.000 | TTFB=5.3ms | RenderDelay=126ms
+  [Run 5/5] npx lighthouse "http://localhost:3000/daftar" --output=json --output-path="D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse\lighthouse-daftar-run5.json" --form-factor=mobile --screenEmulation.mobile --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-gpu" --quiet
+    -> Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (909ms) | TBT=21ms | CLS=0.000 | TTFB=5.3ms | RenderDelay=69.2ms
+  [MEDIAN /daftar] Perf=100 | A11y=100 | BP=100 | SEO=66 | LCP=0.91s (907ms) | TBT=21ms | CLS=0.000
+  [LCP ELEMENT /daftar] div.py-4 > div.flex > div.space-y-1.5 > p.text-ink-soft :: <p class="text-ink-soft text-xs sm:text-sm max-w-2xl leading-relaxed">
+  [LCP PHASES /daftar] TTFB=5.3ms | ResourceLoadDelay=N/Ams | ResourceLoadTime=N/Ams | ElementRenderDelay=137.4ms
+
+Lighthouse Version: 13.7.0
+Verified Throttling Config: {"formFactor":"mobile","throttlingMethod":"simulate","cpuSlowdownMultiplier":4,"rttMs":150,"throughputKbps":1638.4,"requestLatencyMs":562.5,"downloadThroughputKbps":1474.5600000000002,"uploadThroughputKbps":675}
+[DONE] Summary written to D:\MY CODE\ANTIGRAVITY\01-production\rsi-islam-sby\docs\evidence\v3\p0b\lighthouse-summary.json
