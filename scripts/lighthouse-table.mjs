@@ -101,7 +101,7 @@ for (const route of ROUTES) {
 }
 
 console.log('### TABEL HASIL AUDIT LIGHTHOUSE MOBILE LAB (MEDIAN 5 RUN)');
-console.log('Sumber Data: 25 JSON Mentah di `docs/evidence/v3/p0b/lighthouse/`');
+console.log(`Sumber Data: JSON Mentah di \`${baseDir.replace(/\\/g, '/')}\``);
 console.log('Profil: Default Mobile (Emulasi 4x CPU Slowdown, Jaringan Standar Seluler)\n');
 console.log('| Rute Halaman | Path | Perf (≥90) | A11y (≥95) | Best Practices (≥95) | LCP (≤2.5s) | TBT (≤200ms) | CLS (≤0.1) | Status Evaluasi |');
 console.log('|---|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|');

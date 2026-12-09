@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
-import { useRegistrationStore } from '@/stores/registration-store';
+import { useRegistrationStore, validatePatientBirthDate } from '@/stores/registration-store';
 import { SPECIALTIES } from '@/data/specialties';
 import { DOCTORS } from '@/data/doctors';
 import { HOSPITAL_FACTS } from '@/data/facts';
@@ -171,20 +171,9 @@ export function RegistrationWizardClient() {
     } else if (!/^08[0-9]{8,12}$/.test(patientPhone.replace(/\D/g, ''))) {
       errors.patientPhone = 'Format nomor WhatsApp simulasi harus diawali 08 (10–14 digit)';
     }
-    if (!patientBirthDate) {
-      errors.patientBirthDate = 'Tanggal lahir pasien wajib diisi';
-    } else {
-      const bDate = new Date(patientBirthDate);
-      const today = new Date();
-      const minDate = new Date();
-      minDate.setFullYear(today.getFullYear() - 120);
-      if (isNaN(bDate.getTime())) {
-        errors.patientBirthDate = 'Format tanggal lahir tidak valid';
-      } else if (bDate > today) {
-        errors.patientBirthDate = 'Tanggal lahir tidak boleh di masa depan';
-      } else if (bDate < minDate) {
-        errors.patientBirthDate = 'Umur pasien tidak boleh melebihi 120 tahun';
-      }
+    const birthDateError = validatePatientBirthDate(patientBirthDate);
+    if (birthDateError) {
+      errors.patientBirthDate = birthDateError;
     }
 
     if (Object.keys(errors).length > 0) {

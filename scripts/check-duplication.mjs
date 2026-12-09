@@ -153,11 +153,13 @@ if (process.argv[1] && process.argv[1].endsWith('check-duplication.mjs')) {
 
   const violations = runDuplicationCheck({ targetDirs });
 
-  mkdirSync('docs/evidence', { recursive: true });
-  writeFileSync(
-    'docs/evidence/duplication-results.json',
-    JSON.stringify({ timestamp: new Date().toISOString(), violationsCount: violations.length, violations }, null, 2)
-  );
+  if (fixtureArgIdx === -1) {
+    mkdirSync('docs/evidence', { recursive: true });
+    writeFileSync(
+      'docs/evidence/duplication-results.json',
+      JSON.stringify({ timestamp: new Date().toISOString(), violationsCount: violations.length, violations }, null, 2)
+    );
+  }
 
   if (violations.length > 0) {
     console.error(`\n[FAIL] Ditemukan ${violations.length} duplikasi string literal verbatim dari src/data/*.ts:\n`);

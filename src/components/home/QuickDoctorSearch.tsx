@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { SPECIALTIES } from '@/data/specialties';
+import { SPECIALTIES, QUICK_SPECIALTIES } from '@/data/specialties';
 import { Search, Stethoscope, Calendar } from 'lucide-react';
 
 const DAYS = [
@@ -105,13 +105,7 @@ export function QuickDoctorSearch() {
         <span className="text-ivory/60 text-[11px] font-bold uppercase tracking-wider">
           Pilihan Cepat:
         </span>
-        {[
-          { id: 'sp-penyakit-dalam', label: 'Penyakit Dalam' },
-          { id: 'sp-anak', label: 'Spesialis Anak' },
-          { id: 'sp-jantung', label: 'Jantung & Vaskular' },
-          { id: 'sp-obgyn', label: 'Kebidanan & Kandungan' },
-          { id: 'sp-mata', label: 'Klinik Mata' },
-        ].map((pill) => (
+        {QUICK_SPECIALTIES.map((pill) => (
           <button
             key={pill.id}
             type="button"
@@ -121,7 +115,7 @@ export function QuickDoctorSearch() {
             }}
             className="px-2.5 py-1 rounded-lg bg-tower-800/80 hover:bg-gold-500 hover:text-tower-950 text-ivory/90 text-xs border border-gold-500/20 press-feedback transition-[color,background-color,border-color] duration-150"
           >
-            {pill.label}
+            {pill.name}
           </button>
         ))}
       </div>

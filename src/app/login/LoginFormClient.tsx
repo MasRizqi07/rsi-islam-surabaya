@@ -71,7 +71,7 @@ export function LoginFormClient() {
           <strong className="font-bold block text-alert-800">
             Peringatan Privasi Demo (PRD v3.0):
           </strong>
-          Situs portofolio ini adalah lingkungan demonstrasi dengan data 100% fiktif. Jangan pernah memasukkan email asli, kata sandi pribadi, NIK, atau data medis nyata.
+          Situs portofolio ini adalah lingkungan demonstrasi dengan data fiktif simulasi. Jangan pernah memasukkan email asli, kata sandi pribadi, nomor identitas kependudukan, atau data medis nyata.
         </div>
       </div>
 
