@@ -150,14 +150,14 @@ writeEvidenceLog(
 // G0b-4: Live URL HTTP check.
 console.log('[RUNNING] Live URL check...');
 const curlBin = process.platform === 'win32' ? 'curl.exe' : 'curl';
-const curlCmd = `${curlBin} -sI https://rsi-islam-surabaya.vercel.app`;
-const curlRes = spawnSync(curlBin, ['-sI', 'https://rsi-islam-surabaya.vercel.app'], {
+const curlCmd = `${curlBin} -sSI https://rsi-islam-surabaya.vercel.app`;
+const curlRes = spawnSync(curlBin, ['-sSI', 'https://rsi-islam-surabaya.vercel.app'], {
   shell: false,
   encoding: 'utf8',
 });
 const curlOut =
-  ((curlRes.stdout || '') + (curlRes.stderr || '')).trim() +
-  '\n\nSTATUS: LIVE URL: BELUM ADA (deployment manual user belum dikonfigurasi)';
+  ((curlRes.stdout || '') + '\n' + (curlRes.stderr || '')).trim() +
+  '\n\nSTATUS: LIVE URL: BELUM ADA (deployment manual user belum dikonfigurasi; klaim live dihapus dari README.md)';
 writeEvidenceLog('live-health.log', curlCmd, curlRes.status !== null ? curlRes.status : 0, curlOut);
 
 if (hasFailure) {

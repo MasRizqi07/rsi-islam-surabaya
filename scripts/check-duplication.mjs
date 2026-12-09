@@ -108,10 +108,10 @@ export function runDuplicationCheck(options = {}) {
             continue;
           }
 
-          // Lewati import/export tunggal, komentar JS, dan komentar JSX
+          // Lewati import/re-export tunggal, komentar JS, dan komentar JSX
           if (
             trimmed.startsWith('import ') ||
-            trimmed.startsWith('export ') ||
+            (trimmed.startsWith('export ') && trimmed.includes(' from ')) ||
             trimmed.includes(' from \'') ||
             trimmed.includes(' from "') ||
             trimmed.startsWith('//') ||
